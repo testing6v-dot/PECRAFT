@@ -22,5 +22,6 @@ jobs:
         run: mvn -B -f server/noxcraft/pom.xml package
       - uses: actions/upload-artifact@v4
         with:
-          name: noxcraft-core
-          path: server/noxcraft/target/noxcraft-core-1.0.0.jar
+          name: noxcraft-core-1.1.0
+          path: server/noxcraft/target/noxcraft-core-1.1.0.jar
+          if-no-files-found: error
