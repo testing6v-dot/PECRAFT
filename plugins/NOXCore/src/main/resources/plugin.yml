@@ -1,0 +1,27 @@
+name: NOXCore
+version: 1.0.0
+main: net.noxcraft.core.NOXCore
+api-version: '1.21'
+author: NOXcraft
+description: Core lobby, world selector, RTP, tab and scoreboard for NOXcraft.
+commands:
+  nox:
+    description: Open the NOXcraft selector.
+    usage: /nox
+    aliases: [menu, worlds]
+  lobby:
+    description: Return to the NOXcraft lobby.
+    usage: /lobby
+  rtp:
+    description: Teleport to a safe random location in the configured RTP world.
+    usage: /rtp
+permissions:
+  nox.admin:
+    description: Manage NOXCore and set lobby.
+    default: op
+  nox.rtp:
+    description: Use random teleport.
+    default: true
+  nox.menu:
+    description: Open the world selector.
+    default: true
