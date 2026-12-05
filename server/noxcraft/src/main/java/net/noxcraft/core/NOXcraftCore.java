@@ -23,7 +23,6 @@ public final class NOXcraftCore extends JavaPlugin implements Listener, CommandE
         saveDefaultConfig();
         Objects.requireNonNull(getCommand("nox")).setExecutor(this);
         getServer().getPluginManager().registerEvents(this, this);
-        getServer().getScheduler().runTaskTimer(this, this::refreshBoards, 20L, 100L);
         getLogger().info("NOXcraftCore enabled. Run /nox setup once to generate starter worlds.");
     }
 
@@ -103,7 +102,7 @@ public final class NOXcraftCore extends JavaPlugin implements Listener, CommandE
     @EventHandler public void onSelectorNpc(PlayerInteractEntityEvent e) {
         if(!(e.getRightClicked() instanceof Villager v) || v.getCustomName()==null || !v.getCustomName().startsWith(NPC_PREFIX)) return;
         e.setCancelled(true);
-        String key=v.getCustomName().substring(NPC_PREFIX.length()).toLowerCase(Locale.ROOT).replace(' ','');
+        String key=v.getCustomName().substring(NPC_PREFIX.length()).toLowerCase(Locale.ROOT).replace(" ","");
         Player p=e.getPlayer();
         if(key.equals("rtp")) { randomTeleport(p); return; }
         if(key.equals("buildbattle")) key="buildbattle";
@@ -208,17 +207,6 @@ public final class NOXcraftCore extends JavaPlugin implements Listener, CommandE
     private void setMaxHealth(Player p,double value) {
         var attr=p.getAttribute(Attribute.MAX_HEALTH); if(attr==null) return;
         attr.setBaseValue(value); if(p.getHealth()>value) p.setHealth(value);
-    }
-    private void refreshBoards() {
-        for(Player p:Bukkit.getOnlinePlayers()) {
-            Scoreboard board=Bukkit.getScoreboardManager().getNewScoreboard();
-            Objective obj=board.registerNewObjective("nox","dummy",color("&5&lNOXCRAFT"));
-            obj.setDisplaySlot(org.bukkit.scoreboard.DisplaySlot.SIDEBAR);
-            String[] lines={"&7Player: &f"+p.getName(),"&7Rank: &fUse LuckPerms/TAB","&7Online: &a"+Bukkit.getOnlinePlayers().size(),"&7World: &d"+p.getWorld().getName(),"&8noxcraft"};
-            int score=lines.length;
-            for(String line:lines) obj.getScore(color(line)).setScore(score--);
-            p.setScoreboard(board);
-        }
     }
     private boolean deny(CommandSender s) { s.sendMessage(color("&cYou don't have permission.")); return true; }
     private String color(String s) { return ChatColor.translateAlternateColorCodes('&',s); }
