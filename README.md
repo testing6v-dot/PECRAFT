@@ -1,38 +1,37 @@
-# PECRAFT
+# NOXcraft | Minecraft Java + Bedrock Network
 
-A Paper-based Minecraft server starter for Java + Bedrock cross-play.
+NOXcraft is the server project built on the PECRAFT repository. The current implementation targets **Paper 1.21.1 + Java 21** and keeps Bedrock cross-play optional through Geyser/Floodgate.
 
-This repository contains configuration templates, plugin planning, and setup guidance. It does not bundle third-party plugin JARs. Download plugins only from official project pages and check version compatibility.
+## What's in this repository now
+- A custom Paper plugin source project: `server/noxcraft/`
+- Clickable hub selector inventory and clickable villager world selectors
+- `/nox setup` generates starter worlds: hub, SMP, parkour, Build Battle, Lifesteal and RTP
+- Starter parkour platforms, eight Build Battle plots and a small Lifesteal arena
+- Safe random teleport command
+- Lifesteal heart transfer on player kills inside the Lifesteal world
+- Built-in sidebar scoreboard and a TAB layout template
+- LuckPerms rank setup commands and a curated plugin stack
+- NOXcraft banner artwork in `assets/noxcraft-banner.svg`
 
-## Features planned
-- Paper server
-- Geyser + Floodgate cross-play
-- ViaVersion compatibility for supported Java clients
-- Survival SMP, economy, shops, ranks, claims, PvP, crates, quests
-- Moderation, backups, and performance tools
+## Build the custom plugin
+Requires Java 21 and Maven:
+```bash
+cd server/noxcraft
+mvn package
+```
+Copy `target/noxcraft-core-1.0.0.jar` into the server's `plugins/` folder and restart.
 
-## Install
-1. Create a fresh Paper server in your host panel.
-2. Choose a Minecraft/Paper build supported by your host and plugins.
-3. Use the Java runtime required by that Paper build and Geyser.
-4. Upload these files into the server root.
-5. Follow docs/PLUGIN-STACK.md and docs/HOST-SETUP.md.
+## First setup
+1. Create a fresh Paper 1.21.1 server on the host and start it once.
+2. Install the required plugins from `plugins/NOXCRAFT-PLUGIN-STACK.md` (start with LuckPerms, EssentialsX, Vault, PlaceholderAPI, TAB, WorldGuard and CoreProtect).
+3. Build this project with Java 21 + Maven and upload the resulting JAR to `plugins/`.
+4. Restart and run `/nox setup` as OP/console.
+5. Apply `setup/luckperms-setup.txt` commands in console.
+6. Run `op XDM_GAMERX` only after confirming that exact account name.
+7. Protect spawns/plots with WorldGuard and test backups before inviting players.
 
-## Cross-play notes
-- Geyser bridges Bedrock clients to a Java server; not every Java GUI or mechanic behaves identically on Bedrock.
-- Floodgate is the companion plugin for Bedrock authentication without requiring a Java account.
-- Bedrock requires a separate reachable listener port. Confirm the host supports the protocols required by your Geyser version.
-- ViaVersion does not guarantee every historical client version.
-- Paper uses plugins, not Forge/Fabric client-side modpacks.
+## Ranks
+Owner, CoOwner, Admin, Moderator, Helper, Media, VIP, Member. LuckPerms permissions are least-privilege except Owner. OP is granted separately by the console command above.
 
-## Important security
-Keep online-mode enabled on a standalone server. Never expose an offline-mode backend directly to the public internet. Back up worlds and plugin data before updates.
-
-## Official references
-- Paper: https://papermc.io/
-- Geyser setup: https://geysermc.org/wiki/geyser/setup/
-- Geyser supported versions: https://geysermc.org/wiki/geyser/supported-versions/
-- Floodgate: https://geysermc.org/wiki/floodgate/
-- ViaVersion: https://viaversion.com/
-
-Logo: assets/pecraft-logo.svg
+## Honest status
+This repository now includes working source code and configuration templates, but it is **not** a ready-made server archive. Third-party plugin JARs are not redistributed here. The generated worlds are simple starter layouts, not professionally built full maps. The external plugins must be installed and tested on the host. Geyser requires a reachable UDP port. A small free hosting plan will not support 500 heavy mods/plugins; this project intentionally uses a lean curated stack instead of an incompatible 500-item dump.
