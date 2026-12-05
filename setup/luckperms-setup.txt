@@ -1,5 +1,4 @@
 # Run these commands in the Minecraft server console after installing LuckPerms.
-# Console commands do not need a leading slash.
 lp creategroup owner
 lp creategroup coowner
 lp creategroup admin
@@ -17,6 +16,14 @@ lp group media setweight 500
 lp group vip setweight 300
 lp group member setweight 100
 lp group default parent add member
+lp group owner meta setprefix 100 "&4&lOWNER &f"
+lp group coowner meta setprefix 90 "&c&lCO-OWNER &f"
+lp group admin meta setprefix 80 "&c&lADMIN &f"
+lp group moderator meta setprefix 70 "&5&lMOD &f"
+lp group helper meta setprefix 60 "&a&lHELPER &f"
+lp group media meta setprefix 50 "&b&lMEDIA &f"
+lp group vip meta setprefix 30 "&6&lVIP &f"
+lp group member meta setprefix 10 "&7MEMBER &f"
 lp group owner permission set * true
 lp group coowner permission set noxcraft.admin true
 lp group admin permission set noxcraft.admin true
@@ -27,8 +34,8 @@ lp group vip permission set essentials.sethome.multiple.vip true
 lp group member permission set noxcraft.play true
 lp group default permission set noxcraft.play true
 
-# Assign requested owner account (run only after verifying the exact player name):
+# Assign the requested owner account. Verify the exact username first.
 lp user XDM_GAMERX parent set owner
 op XDM_GAMERX
 
-# Staff permissions are intentionally not wildcard. Add only the commands your installed moderation plugins actually expose.
+# Add plugin-specific staff permissions only after confirming the installed plugin's permission nodes.
