@@ -1,0 +1,30 @@
+# TAB plugin layout template. Merge into the TAB plugin config after installing TAB.
+header-footer:
+  enabled: true
+  header:
+    - "&8&m------------------------------------------------"
+    - "&5&lNOX&d&lCRAFT &8• &fWelcome, &d%player%"
+    - "&7Online: &a%online% &8| &7World: &f%world%"
+    - "&8&m------------------------------------------------"
+  footer:
+    - "&7Have fun &8• &dplay.noxcraft.example"
+    - "&8&m------------------------------------------------"
+scoreboard:
+  enabled: true
+  toggle-command: /scoreboard
+  scoreboards:
+    noxcraft:
+      title: "&5&lNOXCRAFT"
+      lines:
+        - "&8&m----------------"
+        - "&dPlayer"
+        - "&f%player%"
+        - "&dRank"
+        - "&f%luckperms_primary_group_name%"
+        - "&dBalance"
+        - "&f%vault_eco_balance_formatted%"
+        - "&dOnline"
+        - "&f%online%"
+        - "&dWorld"
+        - "&f%world%"
+        - "&8&m----------------"
