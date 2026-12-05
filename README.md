@@ -2,38 +2,37 @@
 
 ![NOXcraft banner](assets/noxcraft-banner.svg)
 
-NOXcraft is the server project built on the PECRAFT repository. The current implementation targets **Paper 1.21.1 + Java 21** and keeps Bedrock cross-play optional through Geyser/Floodgate.
+NOXcraft is a multi-world Paper server project. Target: **Paper 1.21.1 + Java 21**. Bedrock cross-play is optional through Geyser + Floodgate.
 
-## What's in this repository now
-- A custom Paper plugin source project: `server/noxcraft/`
-- Clickable hub selector inventory and clickable villager world selectors
-- `/nox setup` generates starter worlds: hub, SMP, parkour, Build Battle, Lifesteal and RTP
-- Starter parkour platforms, eight Build Battle plots and a small Lifesteal arena
-- Safe random teleport command
-- Lifesteal heart transfer on player kills inside the Lifesteal world
-- Built-in sidebar scoreboard and a TAB layout template
-- LuckPerms rank setup commands and a curated plugin stack
-- NOXcraft banner artwork in `assets/noxcraft-banner.svg`
+## Implemented in the custom core source
+- /nox menu: clickable world selector; /nox setup creates/checks starter worlds.
+- Starter worlds: Lobby, SMP, Parkour, Build Battle plots, Lifesteal and RTP.
+- Clickable inventory navigation; starter parkour route and Build Battle plots.
+- Safe random teleport attempts in the dedicated RTP world.
+- Lifesteal heart transfer on player kills inside the Lifesteal world.
+- Five saved home slots per player: /sethome 1-5, /home 1-5, /homes, /delhome 1-5.
+- Home-area protection: other players cannot break/place/interact with blocks in a saved home zone.
+- /shop player shop uses Vault economy; /adminshop is free for authorized staff.
+- /eco give|take|set staff economy commands.
+- TAB layout and scoreboard template, LuckPerms rank setup, and a custom banner SVG.
+
+## Ranks configured in setup instructions
+Owner, Co-Owner, Manager, Admin, Moderator, Helper, Media, VIP, Default.
+The setup script assigns XDM_GAMERX the Owner group and OP only when the operator runs the listed console commands after verifying the username.
 
 ## Build the custom plugin
 Requires Java 21 and Maven:
-```bash
-cd server/noxcraft
-mvn package
-```
-Copy `target/noxcraft-core-1.0.0.jar` into the server's `plugins/` folder and restart.
+    cd server/noxcraft
+    mvn package
+Upload target/noxcraft-core-1.1.0.jar to the server's plugins/ folder and restart.
 
-## First setup
-1. Create a fresh Paper 1.21.1 server on the host and start it once.
-2. Install the required plugins from `plugins/NOXCRAFT-PLUGIN-STACK.md` (start with LuckPerms, EssentialsX, Vault, PlaceholderAPI, TAB, WorldGuard and CoreProtect).
-3. Build this project with Java 21 + Maven and upload the resulting JAR to `plugins/`.
-4. Restart and run `/nox setup` as OP/console.
-5. Apply `setup/luckperms-setup.txt` commands in console.
-6. Run `op XDM_GAMERX` only after confirming that exact account name.
-7. Protect spawns/plots with WorldGuard and test backups before inviting players.
-
-## Ranks
-Owner, CoOwner, Admin, Moderator, Helper, Media, VIP, Member. LuckPerms permissions are least-privilege except Owner. OP is granted separately by the console command above.
+## Required integrations
+- Vault + EssentialsX: player shop and economy provider.
+- LuckPerms: ranks and permissions.
+- TAB: tab list and scoreboard configuration.
+- WorldGuard: protect the complete lobby and public build areas.
+- CoreProtect: block-change logging and staff investigation.
+- Geyser + Floodgate: optional Bedrock access; host must expose the required UDP port.
 
 ## Honest status
-This repository now includes working source code and configuration templates, but it is **not** a ready-made server archive. Third-party plugin JARs are not redistributed here. The generated worlds are simple starter layouts, not professionally built full maps. The external plugins must be installed and tested on the host. Geyser requires a reachable UDP port. A small free hosting plan will not support 500 heavy mods/plugins; this project intentionally uses a lean curated stack instead of an incompatible 500-item dump.
+This is a source/configuration project, not a ready-made server archive. Third-party plugin JARs and world saves are not bundled. Starter worlds are generated in-game and are not professionally hand-built maps. Home protection in NOXcraftCore is a basic starter zone; use WorldGuard for full spawn/region protection. The project intentionally uses a curated lightweight plugin stack rather than claiming to bundle 500 incompatible mods.
