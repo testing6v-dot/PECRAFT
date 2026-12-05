@@ -1,0 +1,25 @@
+name: Download NOXcraft core plugin pack
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'setup/noxcraft-plugins.json'
+      - 'setup/download_plugins.py'
+      - '.github/workflows/download-noxcraft-plugins.yml'
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Download compatible official plugins
+        run: python setup/download_plugins.py --core
+      - name: Package plugin JARs
+        run: cd server && zip -r ../noxcraft-core-plugins.zip plugins
+      - uses: actions/upload-artifact@v4
+        with:
+          name: noxcraft-core-plugins-paper-1.21.1
+          path: noxcraft-core-plugins.zip
+          if-no-files-found: error
