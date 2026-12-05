@@ -187,7 +187,7 @@ public final class NOXcraftCore extends JavaPlugin implements Listener, CommandE
             String name=getConfig().getString("worlds."+key,"nox_"+key);World w=Bukkit.getWorld(name);
             if(w==null)w=Bukkit.createWorld(new WorldCreator(name));if(w==null)continue;
             w.setAutoSave(true);
-            if(key.equals("hub")){platform(w,-14,14,-14,14,100,Material.DEEPSLATE_TILES);platform(w,-5,5,-5,5,101,Material.POLISHED_BLACKSTONE);w.getBlockAt(0,102,0).setType(Material.BEACON);w.setSpawnLocation(0,103,0);}
+            if(key.equals("hub")){platform(w,-14,14,-14,14,100,Material.DEEPSLATE_TILES);platform(w,-5,5,-5,5,101,Material.POLISHED_BLACKSTONE);w.getBlockAt(0,102,0).setType(Material.BEACON);w.setSpawnLocation(0,103,0);spawnSelectorNPCs(w);}
             if(key.equals("parkour")){int x=0,z=0,y=100;Material[] ms={Material.LIME_CONCRETE,Material.CYAN_CONCRETE,Material.PURPLE_CONCRETE,Material.YELLOW_CONCRETE};for(int i=0;i<30;i++){x+=(i%2==0?3:-2);z+=3;y+=i%4==0?1:0;platform(w,x,x+1,z,z+1,y,ms[i%ms.length]);}w.setSpawnLocation(0,101,0);}
             if(key.equals("buildbattle")){for(int i=0;i<8;i++){int px=(i%4)*28-42,pz=(i/4)*32-16;platform(w,px,px+20,pz,pz+20,90,Material.WHITE_CONCRETE);}w.setSpawnLocation(0,92,0);}
             if(key.equals("lifesteal")){platform(w,-24,24,-24,24,90,Material.POLISHED_DEEPSLATE);w.setSpawnLocation(0,92,0);}
@@ -195,6 +195,33 @@ public final class NOXcraftCore extends JavaPlugin implements Listener, CommandE
         }s.sendMessage(PREFIX+"§aWorlds created/checked. Protect the lobby with WorldGuard before public opening.");
     }
     private void platform(World w,int x1,int x2,int z1,int z2,int y,Material m){for(int x=x1;x<=x2;x++)for(int z=z1;z<=z2;z++)w.getBlockAt(x,y,z).setType(m,false);}
+    private void spawnSelectorNPCs(World w){
+        Location base=w.getSpawnLocation().clone().add(0,0,5);
+        String[] labels={"SMP","Parkour","Build Battle","Lifesteal","RTP"};
+        for(int i=0;i<labels.length;i++){
+            String label=labels[i];
+            Location at=base.clone().add((i-2)*2.5,0,0);
+            boolean exists=w.getNearbyEntities(at,1.2,2.0,1.2).stream()
+                .anyMatch(e->e instanceof Villager v&&v.getCustomName()!=null&&v.getCustomName().equals("§5[NOX] "+label));
+            if(exists)continue;
+            Villager npc=w.spawn(at,Villager.class);
+            npc.setAI(false);npc.setInvulnerable(true);npc.setSilent(true);
+            npc.setCollidable(false);npc.setCustomName("§5[NOX] "+label);
+            npc.setCustomNameVisible(true);npc.setRemoveWhenFarAway(false);
+        }
+    }
+    @EventHandler public void onSelectorNpc(PlayerInteractEntityEvent e){
+        if(!(e.getRightClicked() instanceof Villager v)||v.getCustomName()==null||!v.getCustomName().startsWith("§5[NOX] "))return;
+        e.setCancelled(true);
+        String key=v.getCustomName().substring("§5[NOX] ".length()).toLowerCase(Locale.ROOT).replace(" ","");
+        Player p=e.getPlayer();
+        if(key.equals("rtp")){randomTeleport(p);return;}
+        World target=Bukkit.getWorld(getConfig().getString("worlds."+key,"nox_"+key));
+        if(target==null){p.sendMessage(PREFIX+"§cWorld not ready. Ask staff to run /nox setup.");return;}
+        p.teleportAsync(target.getSpawnLocation());
+        p.sendMessage(PREFIX+"§aTraveling to "+key+".");
+    }
+
     private void randomTeleport(Player p){
         World w=Bukkit.getWorld(getConfig().getString("settings.rtp-world","nox_rtp"));if(w==null){p.sendMessage(PREFIX+"§cRTP world not ready.");return;}
         int min=getConfig().getInt("settings.rtp-min-radius",150),max=getConfig().getInt("settings.rtp-max-radius",1800);
