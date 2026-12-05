@@ -113,6 +113,7 @@ public final class NOXcraftCore extends JavaPlugin implements Listener, CommandE
     }
     private void buildParkour(World w) {
         int x=0, y=100, z=0;
+        platform(w,-1,1,-1,1,100,Material.LIME_CONCRETE);
         Material[] mats={Material.LIME_CONCRETE,Material.CYAN_CONCRETE,Material.PURPLE_CONCRETE,Material.YELLOW_CONCRETE};
         for (int i=0;i<28;i++) {
             x += (i%2==0 ? 3 : -2); z += 3; y += (i%4==0 ? 1 : 0);
@@ -122,6 +123,7 @@ public final class NOXcraftCore extends JavaPlugin implements Listener, CommandE
     }
     private void buildBuildBattle(World w) {
         int y=90;
+        platform(w,-3,3,-31,-25,y,Material.SMOOTH_STONE);
         for (int i=0;i<8;i++) {
             int x=(i%4)*28-42, z=(i/4)*32-16;
             platform(w,x,x+20,z,z+20,y,Material.WHITE_CONCRETE);
