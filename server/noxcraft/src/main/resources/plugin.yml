@@ -1,0 +1,17 @@
+name: NOXcraftCore
+version: 1.0.0
+main: net.noxcraft.core.NOXcraftCore
+api-version: '1.21'
+author: NOXcraft
+description: Core hub menu, world setup and safe RTP for NOXcraft
+commands:
+  nox:
+    description: NOXcraft menu and server setup
+    usage: /nox [menu|setup|setspawn|rtp|info]
+permissions:
+  noxcraft.admin:
+    description: Allows NOXcraft setup and admin commands
+    default: op
+  noxcraft.play:
+    description: Allows NOXcraft world selector and RTP
+    default: true
