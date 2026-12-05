@@ -2,11 +2,14 @@ package net.noxcraft.core;
 
 import java.util.*;
 import org.bukkit.*;
+import org.bukkit.attribute.Attribute;
 import org.bukkit.block.Block;
 import org.bukkit.command.*;
-import org.bukkit.entity.Player;
+import org.bukkit.entity.*;
 import org.bukkit.event.*;
+import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.inventory.*;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -14,11 +17,13 @@ import org.bukkit.plugin.java.JavaPlugin;
 public final class NOXcraftCore extends JavaPlugin implements Listener, CommandExecutor {
     private final Map<Integer, String> menuTargets = new HashMap<>();
     private static final String MENU_TITLE = ChatColor.DARK_PURPLE + "NOXcraft " + ChatColor.GRAY + "» " + ChatColor.LIGHT_PURPLE + "Worlds";
+    private static final String NPC_PREFIX = "§5[NOX] ";
 
     @Override public void onEnable() {
         saveDefaultConfig();
         Objects.requireNonNull(getCommand("nox")).setExecutor(this);
         getServer().getPluginManager().registerEvents(this, this);
+        getServer().getScheduler().runTaskTimer(this, this::refreshBoards, 20L, 100L);
         getLogger().info("NOXcraftCore enabled. Run /nox setup once to generate starter worlds.");
     }
 
@@ -29,7 +34,7 @@ public final class NOXcraftCore extends JavaPlugin implements Listener, CommandE
         }
         String sub = args[0].toLowerCase(Locale.ROOT);
         if (sub.equals("info")) {
-            sender.sendMessage(color("&8[&5NOXcraft&8] &fCore &a1.0.0 &7| Hub menu, worlds and RTP"));
+            sender.sendMessage(color("&8[&5NOXcraft&8] &fCore &a1.0.0 &7| Hub menu, NPC selector, worlds, RTP and Lifesteal hearts"));
             return true;
         }
         if (sub.equals("setup")) {
@@ -64,13 +69,13 @@ public final class NOXcraftCore extends JavaPlugin implements Listener, CommandE
             if (world == null) world = Bukkit.createWorld(new WorldCreator(name));
             if (world == null) { sender.sendMessage(color("&cCould not create world: " + name)); continue; }
             world.setAutoSave(true);
-            if (key.equals("hub")) buildHub(world);
+            if (key.equals("hub")) { buildHub(world); spawnSelectorNPCs(world); }
             if (key.equals("parkour")) buildParkour(world);
             if (key.equals("buildbattle")) buildBuildBattle(world);
             if (key.equals("lifesteal")) buildArena(world);
             if (key.equals("rtp")) world.getWorldBorder().setSize(5000);
         }
-        sender.sendMessage(color("&aNOXcraft starter worlds created/checked. &7These are basic generated layouts; customize the builds before public launch."));
+        sender.sendMessage(color("&aNOXcraft starter worlds created/checked. &7Generated layouts are starter builds; customize and protect them before public launch."));
     }
 
     private void buildHub(World w) {
@@ -78,10 +83,34 @@ public final class NOXcraftCore extends JavaPlugin implements Listener, CommandE
         platform(w, -12, 12, -12, 12, y, Material.DEEPSLATE_TILES);
         platform(w, -5, 5, -5, 5, y + 1, Material.POLISHED_BLACKSTONE);
         w.getBlockAt(0,y+2,0).setType(Material.BEACON);
-        for (int x=-10; x<=10; x+=5) for (int z=-10; z<=10; z+=5) {
+        for (int x=-10; x<=10; x+=5) for (int z=-10; z<=10; z+=5)
             if (Math.abs(x)==10 || Math.abs(z)==10) w.getBlockAt(x,y+1,z).setType(Material.SEA_LANTERN);
-        }
         w.setSpawnLocation(0,y+2,0);
+    }
+    private void spawnSelectorNPCs(World w) {
+        Location base=w.getSpawnLocation().clone().add(0,0,4);
+        String[] labels={"SMP","Parkour","Build Battle","Lifesteal","RTP"};
+        for(int i=0;i<labels.length;i++) {
+            final String label=labels[i];
+            boolean exists=w.getNearbyEntities(base.clone().add(i*2-4,0,0),1.2,2,1.2).stream()
+                .anyMatch(e -> e instanceof Villager v && v.getCustomName()!=null && v.getCustomName().equals(NPC_PREFIX+label));
+            if(exists) continue;
+            Villager npc=w.spawn(base.clone().add(i*2-4,0,0),Villager.class);
+            npc.setAI(false); npc.setInvulnerable(true); npc.setSilent(true); npc.setCollidable(false);
+            npc.setCustomName(NPC_PREFIX+label); npc.setCustomNameVisible(true); npc.setRemoveWhenFarAway(false);
+        }
+    }
+    @EventHandler public void onSelectorNpc(PlayerInteractEntityEvent e) {
+        if(!(e.getRightClicked() instanceof Villager v) || v.getCustomName()==null || !v.getCustomName().startsWith(NPC_PREFIX)) return;
+        e.setCancelled(true);
+        String key=v.getCustomName().substring(NPC_PREFIX.length()).toLowerCase(Locale.ROOT).replace(' ','');
+        Player p=e.getPlayer();
+        if(key.equals("rtp")) { randomTeleport(p); return; }
+        if(key.equals("buildbattle")) key="buildbattle";
+        String wn=getConfig().getString("worlds."+key,"nox_"+key);
+        World w=Bukkit.getWorld(wn);
+        if(w==null) { p.sendMessage(color("&cWorld not ready. Ask an admin to run /nox setup.")); return; }
+        p.teleportAsync(w.getSpawnLocation());
     }
     private void buildParkour(World w) {
         int x=0, y=100, z=0;
@@ -106,9 +135,8 @@ public final class NOXcraftCore extends JavaPlugin implements Listener, CommandE
     }
     private void buildArena(World w) {
         int y=90; platform(w,-24,24,-24,24,y,Material.POLISHED_DEEPSLATE);
-        for(int x=-24;x<=24;x++) for(int z=-24;z<=24;z++) {
+        for(int x=-24;x<=24;x++) for(int z=-24;z<=24;z++)
             if(Math.abs(x)==24 || Math.abs(z)==24) w.getBlockAt(x,y+1,z).setType(Material.IRON_BARS);
-        }
         w.setSpawnLocation(0,y+2,0);
     }
     private void platform(World w,int x1,int x2,int z1,int z2,int y,Material m) {
@@ -122,7 +150,7 @@ public final class NOXcraftCore extends JavaPlugin implements Listener, CommandE
         add(inv,11,Material.GRASS_BLOCK,"&aSMP Survival","&7Main survival world","smp");
         add(inv,12,Material.FEATHER,"&bParkour","&7Jump course","parkour");
         add(inv,13,Material.BRICKS,"&eBuild Battle","&7Creative build plots","buildbattle");
-        add(inv,14,Material.HEART_OF_THE_SEA,"&cLifesteal","&7Separate challenge arena","lifesteal");
+        add(inv,14,Material.HEART_OF_THE_SEA,"&cLifesteal","&7Heart challenge world","lifesteal");
         add(inv,15,Material.ENDER_PEARL,"&dRTP Zone","&7Random safe teleport","rtp");
         add(inv,22,Material.COMPASS,"&fHub","&7Return to the lobby","hub");
         p.openInventory(inv);
@@ -163,6 +191,34 @@ public final class NOXcraftCore extends JavaPlugin implements Listener, CommandE
             return;
         }
         p.sendMessage(color("&cCouldn't find a safe location. Try again."));
+    }
+
+    @EventHandler public void onLifestealDeath(PlayerDeathEvent e) {
+        Player victim=e.getEntity();
+        if(!victim.getWorld().getName().equalsIgnoreCase(getConfig().getString("worlds.lifesteal","nox_lifesteal"))) return;
+        Player killer=victim.getKiller();
+        if(killer==null) return;
+        double victimMax=maxHealth(victim), killerMax=maxHealth(killer);
+        setMaxHealth(victim,Math.max(2.0,victimMax-2.0));
+        setMaxHealth(killer,Math.min(40.0,killerMax+2.0));
+        killer.sendMessage(color("&a+1 heart for winning the Lifesteal fight."));
+        victim.sendMessage(color("&cYou lost one heart. Your heart count is limited to half a heart minimum."));
+    }
+    private double maxHealth(Player p) { return Objects.requireNonNull(p.getAttribute(Attribute.MAX_HEALTH)).getBaseValue(); }
+    private void setMaxHealth(Player p,double value) {
+        var attr=p.getAttribute(Attribute.MAX_HEALTH); if(attr==null) return;
+        attr.setBaseValue(value); if(p.getHealth()>value) p.setHealth(value);
+    }
+    private void refreshBoards() {
+        for(Player p:Bukkit.getOnlinePlayers()) {
+            Scoreboard board=Bukkit.getScoreboardManager().getNewScoreboard();
+            Objective obj=board.registerNewObjective("nox","dummy",color("&5&lNOXCRAFT"));
+            obj.setDisplaySlot(org.bukkit.scoreboard.DisplaySlot.SIDEBAR);
+            String[] lines={"&7Player: &f"+p.getName(),"&7Rank: &fUse LuckPerms/TAB","&7Online: &a"+Bukkit.getOnlinePlayers().size(),"&7World: &d"+p.getWorld().getName(),"&8noxcraft"};
+            int score=lines.length;
+            for(String line:lines) obj.getScore(color(line)).setScore(score--);
+            p.setScoreboard(board);
+        }
     }
     private boolean deny(CommandSender s) { s.sendMessage(color("&cYou don't have permission.")); return true; }
     private String color(String s) { return ChatColor.translateAlternateColorCodes('&',s); }
