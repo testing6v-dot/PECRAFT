@@ -1,17 +1,39 @@
 name: NOXcraftCore
-version: 1.0.0
+version: 1.1.0
 main: net.noxcraft.core.NOXcraftCore
 api-version: '1.21'
 author: NOXcraft
-description: Core hub menu, world setup and safe RTP for NOXcraft
+depend: [Vault]
+softdepend: [Essentials, LuckPerms, PlaceholderAPI, TAB, WorldGuard, CoreProtect]
+description: NOXcraft worlds, homes, protected home zones, player shop and admin economy
 commands:
   nox:
-    description: NOXcraft menu and server setup
+    description: NOXcraft menu and setup
     usage: /nox [menu|setup|setspawn|rtp|info]
+  sethome:
+    description: Save one of five protected home locations
+    usage: /sethome [1-5]
+  home:
+    description: Teleport to one of your five homes
+    usage: /home [1-5]
+  delhome:
+    description: Delete a saved home
+    usage: /delhome [1-5]
+  homes:
+    description: List your home slots
+  shop:
+    description: Open the player shop
+  adminshop:
+    description: Open the free admin shop
+  eco:
+    description: Staff economy management
+    usage: /eco give|take|set <player> <amount>
 permissions:
   noxcraft.admin:
-    description: Allows NOXcraft setup and admin commands
     default: op
-  noxcraft.play:
-    description: Allows NOXcraft world selector and RTP
-    default: true
+  noxcraft.adminshop:
+    default: op
+  noxcraft.economy:
+    default: op
+  noxcraft.bypass.protection:
+    default: op
