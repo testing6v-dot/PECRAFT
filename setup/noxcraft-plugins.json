@@ -1,0 +1,166 @@
+{
+  "minecraft_version": "1.21.1",
+  "server_software": "paper",
+  "note": "Curated pack. Not 100 plugins; optional entries are disabled until deliberately enabled. Download only matching releases.",
+  "essential": [
+    {
+      "slug": "luckperms",
+      "name": "LuckPerms",
+      "group": "permissions"
+    },
+    {
+      "slug": "essentialsx",
+      "name": "EssentialsX",
+      "group": "commands-economy"
+    },
+    {
+      "slug": "vault",
+      "name": "Vault",
+      "group": "economy-bridge"
+    },
+    {
+      "slug": "worldedit",
+      "name": "WorldEdit",
+      "group": "building"
+    },
+    {
+      "slug": "worldguard",
+      "name": "WorldGuard",
+      "group": "protection"
+    },
+    {
+      "slug": "coreprotect",
+      "name": "CoreProtect",
+      "group": "anti-grief"
+    },
+    {
+      "slug": "chunky",
+      "name": "Chunky",
+      "group": "performance"
+    },
+    {
+      "slug": "tab",
+      "name": "TAB",
+      "group": "tab-scoreboard"
+    },
+    {
+      "slug": "placeholderapi",
+      "name": "PlaceholderAPI",
+      "group": "placeholders"
+    },
+    {
+      "slug": "geyser",
+      "name": "Geyser",
+      "group": "crossplay"
+    },
+    {
+      "slug": "floodgate",
+      "name": "Floodgate",
+      "group": "crossplay"
+    },
+    {
+      "slug": "viaversion",
+      "name": "ViaVersion",
+      "group": "compatibility"
+    },
+    {
+      "slug": "grimac",
+      "name": "GrimAC",
+      "group": "anti-cheat"
+    }
+  ],
+  "optional": [
+    {
+      "slug": "viabackwards",
+      "name": "ViaBackwards",
+      "group": "compatibility"
+    },
+    {
+      "slug": "griefprevention",
+      "name": "GriefPrevention",
+      "group": "claims",
+      "conflicts": "Choose this OR another player-claim plugin; do not stack claim systems."
+    },
+    {
+      "slug": "multiverse-core",
+      "name": "Multiverse-Core",
+      "group": "worlds"
+    },
+    {
+      "slug": "fancy-npcs",
+      "name": "FancyNpcs",
+      "group": "npcs"
+    },
+    {
+      "slug": "decentholograms",
+      "name": "DecentHolograms",
+      "group": "holograms"
+    },
+    {
+      "slug": "discordsrv",
+      "name": "DiscordSRV",
+      "group": "community"
+    },
+    {
+      "slug": "bluemap",
+      "name": "BlueMap",
+      "group": "web-map"
+    },
+    {
+      "slug": "plan",
+      "name": "Plan",
+      "group": "analytics"
+    },
+    {
+      "slug": "skinsrestorer",
+      "name": "SkinsRestorer",
+      "group": "skins"
+    },
+    {
+      "slug": "auraskills",
+      "name": "AuraSkills",
+      "group": "progression"
+    },
+    {
+      "slug": "beautyquests",
+      "name": "BeautyQuests",
+      "group": "quests"
+    },
+    {
+      "slug": "jobs-reborn",
+      "name": "Jobs Reborn",
+      "group": "economy-progression"
+    },
+    {
+      "slug": "playerwarps",
+      "name": "PlayerWarps",
+      "group": "social"
+    },
+    {
+      "slug": "ajleaderboards",
+      "name": "ajLeaderboards",
+      "group": "leaderboards"
+    },
+    {
+      "slug": "economyshopgui",
+      "name": "EconomyShopGUI",
+      "group": "shops",
+      "conflicts": "Use only one main GUI shop."
+    },
+    {
+      "slug": "quickshop-hikari",
+      "name": "QuickShop-Hikari",
+      "group": "player-shops"
+    },
+    {
+      "slug": "excellentcrates",
+      "name": "ExcellentCrates",
+      "group": "crates"
+    },
+    {
+      "slug": "drivebackupv2",
+      "name": "DriveBackupV2",
+      "group": "backups"
+    }
+  ]
+}
