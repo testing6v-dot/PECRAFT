@@ -1,0 +1,36 @@
+# NOXCore configuration. World names must match folders/world names on the server.
+owner: XDM_GAMERX
+lobby-world: lobby
+rtp:
+  world: smp
+  min-radius: 500
+  max-radius: 2500
+  attempts: 20
+scoreboard:
+  enabled: true
+  title: "&6&lNOXCRAFT"
+  lines:
+    - "&7%date%"
+    - "&fPlayer: &e%player%"
+    - "&fRank: &6%rank%"
+    - "&fOnline: &a%online%"
+    - "&8 "
+    - "&eplay.noxcraft.net"
+tab:
+  header: "&6&lNOXCRAFT\n&7Welcome, &f%player%"
+  footer: "&7Online: &a%online% &8| &7Use &e/nox &7to play"
+messages:
+  prefix: "&8[&6NOX&8] "
+  no-permission: "&cYou don't have permission."
+  lobby-missing: "&cLobby is not configured yet. Ask an admin to use /nox setlobby."
+  rtp-missing: "&cThe RTP world is unavailable."
+  rtp-failed: "&cCouldn't find a safe location. Try again."
+  rtp-success: "&aTeleported to a random safe location!"
+menu:
+  title: "&8NOXcraft &7| &6Worlds"
+  items:
+    lobby: "&a&lLOBBY"
+    smp: "&b&lSMP"
+    parkour: "&d&lPARKOUR"
+    buildbattle: "&e&lBUILD BATTLE"
+    hearts: "&c&lHEARTS CHALLENGE"
