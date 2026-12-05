@@ -203,9 +203,9 @@ public final class NOXcraftCore extends JavaPlugin implements Listener, CommandE
         killer.sendMessage(color("&a+1 heart for winning the Lifesteal fight."));
         victim.sendMessage(color("&cYou lost one heart. Your heart count is limited to half a heart minimum."));
     }
-    private double maxHealth(Player p) { return Objects.requireNonNull(p.getAttribute(Attribute.MAX_HEALTH)).getBaseValue(); }
+    private double maxHealth(Player p) { return Objects.requireNonNull(p.getAttribute(Attribute.GENERIC_MAX_HEALTH)).getBaseValue(); }
     private void setMaxHealth(Player p,double value) {
-        var attr=p.getAttribute(Attribute.MAX_HEALTH); if(attr==null) return;
+        var attr=p.getAttribute(Attribute.GENERIC_MAX_HEALTH); if(attr==null) return;
         attr.setBaseValue(value); if(p.getHealth()>value) p.setHealth(value);
     }
     private boolean deny(CommandSender s) { s.sendMessage(color("&cYou don't have permission.")); return true; }
