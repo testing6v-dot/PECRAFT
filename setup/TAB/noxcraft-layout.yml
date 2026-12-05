@@ -1,0 +1,31 @@
+# Starter TAB layout. Check the current TAB config reference before replacing an existing config.
+header-footer:
+  enabled: true
+  header:
+    - "&8&m----------------------------------------"
+    - "&5&lNOX&d&lCRAFT &7| &fWelcome, &d%player%"
+    - "&7Online: &a%online% &8| &7World: &f%world%"
+    - "&8&m----------------------------------------"
+  footer:
+    - "&7Store: &fComing soon &8• &7Discord: &fComing soon"
+    - "&8&m----------------------------------------"
+scoreboard:
+  enabled: true
+  toggle-command: /scoreboard
+  scoreboards:
+    noxcraft:
+      title: "&5&lNOXCRAFT"
+      lines:
+        - "&8&m----------------"
+        - "&dPlayer:"
+        - "&f%player%"
+        - ""
+        - "&dRank:"
+        - "&f%luckperms_primary_group_name%"
+        - ""
+        - "&dOnline:"
+        - "&f%online%"
+        - ""
+        - "&dWorld:"
+        - "&f%world%"
+        - "&8&m----------------"
