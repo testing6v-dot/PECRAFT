@@ -1,0 +1,16 @@
+settings:
+  rtp-world: nox_rtp
+  rtp-min-radius: 150
+  rtp-max-radius: 1800
+  rtp-attempts: 24
+  rtp-min-y: 60
+  rtp-max-y: 120
+worlds:
+  hub: nox_hub
+  smp: nox_smp
+  parkour: nox_parkour
+  buildbattle: nox_buildbattle
+  lifesteal: nox_lifesteal
+  rtp: nox_rtp
+messages:
+  prefix: "&8[&5NOXcraft&8] "
