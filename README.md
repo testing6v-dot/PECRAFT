@@ -1,5 +1,7 @@
 # NOXcraft | Minecraft Java + Bedrock Network
 
+![NOXcraft banner](assets/noxcraft-banner.svg)
+
 NOXcraft is the server project built on the PECRAFT repository. The current implementation targets **Paper 1.21.1 + Java 21** and keeps Bedrock cross-play optional through Geyser/Floodgate.
 
 ## What's in this repository now
