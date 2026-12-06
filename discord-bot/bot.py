@@ -258,6 +258,20 @@ async def on_member_join(member: discord.Member):
 async def rebuild_server(interaction: discord.Interaction):
     guild = interaction.guild
     me = guild.me
+    # Preflight before any destructive operation, so missing permissions cannot leave a half-wiped server.
+    missing = []
+    if not me.guild_permissions.manage_channels:
+        missing.append("Manage Channels")
+    if not me.guild_permissions.manage_roles:
+        missing.append("Manage Roles")
+    if missing:
+        await interaction.followup.send(
+            "Rebuild stopped BEFORE deleting anything. The bot is missing: **"
+            + ", ".join(missing)
+            + "**. Enable these permissions on the bot's server role, save, then run /setup again.",
+            ephemeral=True,
+        )
+        return
     made_roles, made_channels = [], []
 
     # Delete all channels first, including categories, text, voice and forum channels.
