@@ -44,3 +44,18 @@ Build these as positive, optional activities—not pressure or penalties:
 - Do not install two competing claim plugins, two economy providers, or multiple main shop/crate plugins together.
 - This downloader fetches binaries on the machine where it runs; GitHub's text-file API cannot store binary JAR assets.
 - It does not install plugins onto Falix automatically. Upload the resulting JARs to the host's `plugins/` folder, then restart.
+
+
+## Extra quality-of-life and operations features
+
+The optional plugin catalogue now includes these extra candidates (download only if the project has a compatible release for the exact Paper build):
+- AdvancedBan: staff punishment history and temporary sanctions. Configure appeal instructions and keep permissions restricted.
+- BetterRTP: safe random teleport destinations; exclude the lobby, claims, and protected regions.
+- GSit: harmless social sitting/poses.
+- MiniMOTD: a clean server-list MOTD and player-count presentation.
+- InventoryRollbackPlus: investigate accidental item loss; restrict rollback tools to senior staff and test on a backup.
+- Maintenance: controlled maintenance mode for updates.
+- spark: diagnose lag and timings; do not leave expensive profiling running unnecessarily.
+- PacketEvents: packet/event library required by some versions/configurations of anti-cheat plugins. Follow GrimAC's current dependency instructions and avoid duplicate incompatible versions.
+
+These are catalogue entries, not proof that every JAR is downloaded or installed. The automated downloader skips unavailable/incompatible Modrinth releases. Review dependencies and test one category at a time. Avoid installing two plugins that do the same job (especially punishment, RTP, claims, or shops).
