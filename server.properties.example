@@ -1,10 +1,13 @@
-# PECRAFT starter settings. Review and rename to server.properties.
-motd=§6§lPECRAFT §8| §bJava + Bedrock
+# NOXcraft Java + Bedrock (including cracked Java) example.
+# IMPORTANT: online-mode=false disables Mojang/Microsoft authentication for Java.
+# Install and configure AuthMe Reloaded BEFORE opening the server publicly.
+motd=§6§lNOXcraft §8| §bJava + Bedrock
 server-port=25565
 server-ip=
-online-mode=true
-white-list=false
-enforce-whitelist=false
+online-mode=false
+enforce-secure-profile=false
+white-list=true
+enforce-whitelist=true
 max-players=20
 view-distance=6
 simulation-distance=4
