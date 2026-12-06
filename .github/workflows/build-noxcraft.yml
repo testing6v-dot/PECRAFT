@@ -16,12 +16,12 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '25'
           cache: maven
       - name: Build plugin
         run: mvn -B -f server/noxcraft/pom.xml package
       - uses: actions/upload-artifact@v4
         with:
-          name: noxcraft-core-1.1.0
+          name: noxcraft-core-1.2.0
           path: server/noxcraft/target/noxcraft-core-1.1.0.jar
           if-no-files-found: error
