@@ -4,7 +4,7 @@
 
 ## تشغيل أول مرة
 1. أنشئ تطبيقًا وبوتًا من Discord Developer Portal، ثم فعّل Server Members Intent.
-2. ادعُ البوت إلى سيرفرك بصلاحيات Manage Roles, Manage Channels, View Channels, Send Messages, Embed Links, Read Message History, Manage Messages, Ban Members, Create Private Threads (اختياري). استخدم OAuth2 URL Generator مع `bot` و`applications.commands`.
+2. ادعُ البوت إلى سيرفرك بصلاحيات Manage Roles, Manage Channels, View Channels, Send Messages, Embed Links, Read Message History, Manage Messages, Ban Members, Unban Members (لاستئناف المحظورين), Create Private Threads (اختياري). استخدم OAuth2 URL Generator مع `bot` و`applications.commands`.
 3. انسخ `.env.example` إلى `.env`، وضع `DISCORD_TOKEN` و`GUILD_ID` داخله. لا ترسل التوكن لأي شخص ولا ترفعه إلى GitHub.
 4. ثبّت Python 3.11 أو أحدث، ثم من هذا المجلد نفّذ:
 
