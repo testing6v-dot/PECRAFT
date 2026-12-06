@@ -257,6 +257,7 @@ public final class NOXcraftCore extends JavaPlugin implements Listener, CommandE
         add(inv,13,Material.BRICKS,"§eBuild Battle","§7Creative plots","buildbattle");
         add(inv,14,Material.HEART_OF_THE_SEA,"§cLifesteal","§7Heart challenge","lifesteal");
         add(inv,15,Material.ENDER_PEARL,"§dRTP Zone","§7Random safe teleport","rtp");
+        add(inv,16,Material.FIREWORK_ROCKET,"§6Events","§7Join active server events","events");
         add(inv,22,Material.COMPASS,"§fLobby","§7Return to spawn","hub");p.openInventory(inv);
     }
     private void add(Inventory inv,int slot,Material mat,String name,String lore,String target){
@@ -271,7 +272,7 @@ public final class NOXcraftCore extends JavaPlugin implements Listener, CommandE
     }
 
     private void setupWorlds(CommandSender s){
-        for(String key:new String[]{"hub","smp","parkour","buildbattle","lifesteal","rtp"}){
+        for(String key:new String[]{"hub","smp","parkour","buildbattle","lifesteal","rtp","events"}){
             String name=getConfig().getString("worlds."+key,"nox_"+key);World w=Bukkit.getWorld(name);
             if(w==null)w=Bukkit.createWorld(new WorldCreator(name));if(w==null)continue;
             w.setAutoSave(true);
@@ -279,13 +280,14 @@ public final class NOXcraftCore extends JavaPlugin implements Listener, CommandE
             if(key.equals("parkour")){int x=0,z=0,y=100;Material[] ms={Material.LIME_CONCRETE,Material.CYAN_CONCRETE,Material.PURPLE_CONCRETE,Material.YELLOW_CONCRETE};for(int i=0;i<30;i++){x+=(i%2==0?3:-2);z+=3;y+=i%4==0?1:0;platform(w,x,x+1,z,z+1,y,ms[i%ms.length]);}w.setSpawnLocation(0,101,0);}
             if(key.equals("buildbattle")){for(int i=0;i<8;i++){int px=(i%4)*28-42,pz=(i/4)*32-16;platform(w,px,px+20,pz,pz+20,90,Material.WHITE_CONCRETE);}w.setSpawnLocation(0,92,0);}
             if(key.equals("lifesteal")){platform(w,-24,24,-24,24,90,Material.POLISHED_DEEPSLATE);w.setSpawnLocation(0,92,0);}
+            if(key.equals("events")){platform(w,-32,32,-32,32,90,Material.SMOOTH_QUARTZ);w.setSpawnLocation(0,92,0);}
             if(key.equals("rtp"))w.getWorldBorder().setSize(5000);
         }s.sendMessage(PREFIX+"§aWorlds created/checked. Protect the lobby with WorldGuard before public opening.");
     }
     private void platform(World w,int x1,int x2,int z1,int z2,int y,Material m){for(int x=x1;x<=x2;x++)for(int z=z1;z<=z2;z++)w.getBlockAt(x,y,z).setType(m,false);}
     private void spawnSelectorNPCs(World w){
         Location base=w.getSpawnLocation().clone().add(0,0,5);
-        String[] labels={"SMP","Parkour","Build Battle","Lifesteal","RTP"};
+        String[] labels={"SMP","Parkour","Build Battle","Lifesteal","RTP","Events"};
         for(int i=0;i<labels.length;i++){
             String label=labels[i];
             Location at=base.clone().add((i-2)*2.5,0,0);
