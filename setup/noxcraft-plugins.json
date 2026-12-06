@@ -9,6 +9,12 @@
       "group": "permissions"
     },
     {
+      "slug": "authme-reloaded",
+      "name": "AuthMe Reloaded",
+      "group": "cracked-java-authentication",
+      "note": "Required when online-mode=false; verify exact Paper/Minecraft compatibility before enabling."
+    },
+    {
       "slug": "essentialsx",
       "name": "EssentialsX",
       "group": "commands-economy"
