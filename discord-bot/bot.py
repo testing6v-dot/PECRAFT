@@ -261,7 +261,9 @@ async def rebuild_server(interaction: discord.Interaction):
             target = await guild.fetch_member(OWNER_USER_ID)
         except discord.NotFound:
             target = None
-    if target is not None and target.id != guild.owner_id and target.top_role >= me.top_role:
+    if target is None:
+        missing.append(f"Add Discord account {OWNER_USER_ID} to this server before rebuilding so the Owner role can be assigned")
+    elif target.id != guild.owner_id and target.top_role >= me.top_role:
         missing.append("Move the bot's top role ABOVE the configured Owner account's highest role")
     if missing:
         await interaction.followup.send(
@@ -328,7 +330,7 @@ async def rebuild_server(interaction: discord.Interaction):
         "🤖・bot-commands", "🧭・minecraft", "🎉・events", "💡・suggestions",
         "📝・company-applications", "🤝・company-partnerships", "💳・bank-support",
         "🛒・trading", "🐛・bug-reports", "🎬・content-creators", "📷・screenshots",
-        "🎨・fan-art",
+        "🎨・fan-art", "💡・staff-requests",
     }
     private_channels = {"💼・company-chat"}
     read_only = {
@@ -405,6 +407,23 @@ async def rebuild_server(interaction: discord.Interaction):
     rules_ch = discord.utils.get(guild.text_channels, name="📜・rules")
     if rules_ch:
         await rules_ch.send(embed=rules_embed(), view=RulesView())
+    roles_ch = discord.utils.get(guild.text_channels, name="🎭・get-roles")
+    if roles_ch:
+        roles_embed = discord.Embed(
+            title="NOXCRAFT • SERVER RANKS",
+            description=(
+                "**Owner** — Full server leadership\n"
+                "**Co-Owner / Manager** — Server operations\n"
+                "**Admin / Moderator / Helper** — Moderation and member support\n"
+                "**Media** — Content creators\n"
+                "**VIP** — Community supporter\n"
+                "**Player** — Standard member access after accepting the rules"
+            ),
+            color=0x9B8AFB,
+        )
+        roles_embed.set_footer(text="Ranks are assigned by the NOXcraft staff team.")
+        await roles_ch.send(embed=roles_embed)
+
     ticket_ch = discord.utils.get(guild.text_channels, name="🎫・open-a-ticket")
     if ticket_ch:
         e = discord.Embed(
