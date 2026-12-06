@@ -255,65 +255,127 @@ async def on_member_join(member: discord.Member):
     if rules_channel:
         await rules_channel.send(f"{member.mention} اقرأ القوانين واضغط الموافقة:", embed=rules_embed(), view=RulesView())
 
-@bot.tree.command(name="setup", description="إنشاء وتجهيز أقسام وقنوات ورتب NOXcraft")
+async def rebuild_server(interaction: discord.Interaction):
+    guild = interaction.guild
+    me = guild.me
+    made_roles, made_channels = [], []
+
+    # Delete all channels first, including categories, text, voice and forum channels.
+    for channel in list(guild.channels):
+        try:
+            await channel.delete(reason="NOXcraft full server rebuild")
+        except discord.Forbidden:
+            log.warning("Could not delete channel %s (%s)", channel.name, channel.id)
+
+    # Delete ordinary roles the bot can manage. @everyone and managed/higher roles are protected.
+    for role in sorted(list(guild.roles), key=lambda r: r.position, reverse=True):
+        if role.is_default() or role.managed or role >= me.top_role:
+            continue
+        try:
+            await role.delete(reason="NOXcraft full server rebuild")
+        except discord.Forbidden:
+            log.warning("Could not delete role %s (%s)", role.name, role.id)
+
+    # Recreate roles.
+    for name, color in reversed(RANKS):
+        role = await guild.create_role(
+            name=name, colour=discord.Colour(color),
+            hoist=name in STAFF_ROLES, mentionable=False,
+            reason="NOXcraft fresh setup",
+        )
+        made_roles.append(name)
+
+    # Recreate categories and channels with fresh permissions.
+    for cat_name, channels in LAYOUT.items():
+        private = cat_name == "🛡️・STAFF HQ"
+        gated = cat_name in {"💬・COMMUNITY", "🎮・GAMES & EVENTS", "🔊・VOICE LOUNGE"}
+        player_role = discord.utils.get(guild.roles, name="Player")
+        overwrites = {
+            guild.default_role: discord.PermissionOverwrite(
+                view_channel=not private,
+                send_messages=False if gated else None,
+                connect=False if cat_name == "🔊・VOICE LOUNGE" else None,
+            )
+        }
+        if player_role and gated:
+            overwrites[player_role] = discord.PermissionOverwrite(
+                view_channel=True, send_messages=True, connect=True, speak=True
+            )
+        for role in guild.roles:
+            if role.name in STAFF_ROLES:
+                overwrites[role] = discord.PermissionOverwrite(
+                    view_channel=True, send_messages=True, read_message_history=True,
+                    connect=True, speak=True
+                )
+        category = await guild.create_category(cat_name, overwrites=overwrites)
+        for channel_name, topic in channels:
+            is_voice = cat_name == "🔊・VOICE LOUNGE" and channel_name.startswith(("🔊", "🎮", "🎵"))
+            if is_voice:
+                await guild.create_voice_channel(channel_name, category=category)
+            else:
+                channel_overwrites = {}
+                if private:
+                    channel_overwrites[guild.default_role] = discord.PermissionOverwrite(view_channel=False)
+                    for role in guild.roles:
+                        if role.name in STAFF_ROLES:
+                            channel_overwrites[role] = discord.PermissionOverwrite(
+                                view_channel=True, send_messages=True, read_message_history=True
+                            )
+                await guild.create_text_channel(
+                    channel_name, topic=topic, category=category, overwrites=channel_overwrites
+                )
+            made_channels.append(channel_name)
+
+    rules_ch = discord.utils.get(guild.text_channels, name="📜・rules")
+    if rules_ch:
+        await rules_ch.send(embed=rules_embed(), view=RulesView())
+    ticket_ch = discord.utils.get(guild.text_channels, name="🎫・open-a-ticket")
+    if ticket_ch:
+        e = discord.Embed(
+            title="🎫 NOXCRAFT • SUPPORT CENTER",
+            description="Click the button below to create a private ticket with our staff team.",
+            color=0xD4AF37,
+        )
+        await ticket_ch.send(embed=e, view=TicketPanelView())
+    await interaction.followup.send(
+        f"Fresh setup complete. Roles created: {len(made_roles)} | Channels created: {len(made_channels)}. "
+        "Protected roles (including @everyone, managed roles and roles at/above the bot) were not deleted.",
+        ephemeral=True,
+    )
+
+
+class RebuildConfirmView(discord.ui.View):
+    def __init__(self):
+        super().__init__(timeout=60)
+
+    @discord.ui.button(label="DELETE EVERYTHING & REBUILD", style=discord.ButtonStyle.danger, emoji="⚠️")
+    async def confirm(self, interaction: discord.Interaction, button: discord.ui.Button):
+        if not interaction.guild or interaction.user.id != interaction.guild.owner_id:
+            return await interaction.response.send_message(
+                "Only the server owner can confirm a full rebuild.", ephemeral=True
+            )
+        await interaction.response.defer(ephemeral=True, thinking=True)
+        await rebuild_server(interaction)
+
+    @discord.ui.button(label="Cancel", style=discord.ButtonStyle.secondary)
+    async def cancel(self, interaction: discord.Interaction, button: discord.ui.Button):
+        await interaction.response.edit_message(content="Rebuild cancelled. Nothing was deleted.", view=None)
+
+
+@bot.tree.command(name="setup", description="Delete old server channels and roles, then rebuild NOXcraft")
 @app_commands.guild_only()
 @app_commands.default_permissions(administrator=True)
 async def setup_server(interaction: discord.Interaction):
-    await interaction.response.defer(ephemeral=True, thinking=True)
-    guild = interaction.guild
-    made_roles, made_channels = [], []
-    for name, color in reversed(RANKS):
-        if not discord.utils.get(guild.roles, name=name):
-            await guild.create_role(name=name, colour=discord.Colour(color), hoist=name in STAFF_ROLES, mentionable=False, reason="NOXcraft server setup")
-            made_roles.append(name)
-    for cat_name, channels in LAYOUT.items():
-        category = discord.utils.get(guild.categories, name=cat_name)
-        if category is None:
-            private = cat_name == "🛡️・STAFF HQ"
-            gated = cat_name in {"💬・COMMUNITY", "🎮・GAMES & EVENTS", "🔊・VOICE LOUNGE"}
-            overwrites = {guild.default_role: discord.PermissionOverwrite(view_channel=not private, send_messages=False if gated else None, connect=False if cat_name == "🔊・VOICE LOUNGE" else None)}
-            player_role = discord.utils.get(guild.roles, name="Player")
-            if player_role and gated:
-                overwrites[player_role] = discord.PermissionOverwrite(view_channel=True, send_messages=True, connect=True, speak=True)
-            if private or gated:
-                for role in guild.roles:
-                    if role.name in STAFF_ROLES:
-                        overwrites[role] = discord.PermissionOverwrite(view_channel=True, send_messages=True, read_message_history=True, connect=True, speak=True)
-            category = await guild.create_category(cat_name, overwrites=overwrites)
-        # بوابة الموافقة تطبق أيضًا على الأقسام الموجودة مسبقًا.
-        gated = cat_name in {"💬・COMMUNITY", "🎮・GAMES & EVENTS", "🔊・VOICE LOUNGE"}
-        player_role = discord.utils.get(guild.roles, name="Player")
-        if gated:
-            await category.set_permissions(guild.default_role, view_channel=True, send_messages=False, connect=False if cat_name == "🔊・VOICE LOUNGE" else None)
-            if player_role:
-                await category.set_permissions(player_role, view_channel=True, send_messages=True, connect=True, speak=True)
-        for channel_name, topic in channels:
-            if channel_name.startswith(("🔊", "🎮", "🎵")) and cat_name == "🔊・VOICE LOUNGE":
-                if not discord.utils.get(guild.voice_channels, name=channel_name):
-                    await guild.create_voice_channel(channel_name, category=category)
-                    made_channels.append(channel_name)
-            elif not discord.utils.get(guild.text_channels, name=channel_name):
-                private = cat_name == "🛡️・STAFF HQ"
-                # discord.py requires a dict for overwrites; an empty dict inherits category permissions.
-                overwrites = {}
-                if private:
-                    overwrites = {guild.default_role: discord.PermissionOverwrite(view_channel=False)}
-                    for role in guild.roles:
-                        if role.name in STAFF_ROLES:
-                            overwrites[role] = discord.PermissionOverwrite(view_channel=True, send_messages=True, read_message_history=True)
-                await guild.create_text_channel(channel_name, topic=topic, category=category, overwrites=overwrites)
-                made_channels.append(channel_name)
-    rules_ch = discord.utils.get(guild.text_channels, name="📜・rules")
-    if rules_ch and not any(m.author == bot.user for m in await rules_ch.history(limit=30)):
-        await rules_ch.send(embed=rules_embed(), view=RulesView())
-    ticket_ch = discord.utils.get(guild.text_channels, name="🎫・open-a-ticket")
-    if ticket_ch and not any(m.author == bot.user for m in await ticket_ch.history(limit=30)):
-        e = discord.Embed(title="🎫 NOXCRAFT • SUPPORT CENTER", description="Click the button below to create a private ticket with our staff team.", color=0xD4AF37)
-        await ticket_ch.send(embed=e, view=TicketPanelView())
-    await interaction.followup.send(
-        f"Setup complete. New roles: {len(made_roles)} | New channels: {len(made_channels)}.\n"
-        "Community access is locked until members accept the rules and receive Player. Move the bot role above the roles it manages. Unban Members permission is required for ban appeals.",
-        ephemeral=True,
+    if interaction.user.id != interaction.guild.owner_id:
+        return await interaction.response.send_message(
+            "For safety, only the server owner can start a full server rebuild.", ephemeral=True
+        )
+    await interaction.response.send_message(
+        "⚠️ **FINAL WARNING:** This will permanently delete every channel and all deletable roles, "
+        "then recreate the NOXcraft layout. Messages and channel history will be lost. "
+        "The @everyone role, integration-managed roles, and roles at/above the bot's highest role are protected. "
+        "Press the red button only if you are certain.",
+        view=RebuildConfirmView(), ephemeral=True,
     )
 
 @bot.tree.command(name="ban", description="Ban a member with a reason and appeal link")
