@@ -1,18 +1,12 @@
 {
   "minecraft_version": "1.21.1",
   "server_software": "paper",
-  "note": "Curated pack. Not 100 plugins; optional entries are disabled until deliberately enabled. Download only matching releases.",
+  "note": "Curated Paper plugin catalogue. Optional entries are not auto-installed. AuthMe Reloaded is blocked pending a supported cracked-Java + Bedrock authentication design. Verify every plugin against the exact server build.",
   "essential": [
     {
       "slug": "luckperms",
       "name": "LuckPerms",
       "group": "permissions"
-    },
-    {
-      "slug": "authme-reloaded",
-      "name": "AuthMe Reloaded",
-      "group": "cracked-java-authentication",
-      "note": "Required when online-mode=false; verify exact Paper/Minecraft compatibility before enabling."
     },
     {
       "slug": "essentialsx",
@@ -87,6 +81,13 @@
     }
   ],
   "optional": [
+    {
+      "slug": "authme-reloaded",
+      "name": "AuthMe Reloaded",
+      "group": "cracked-java-authentication",
+      "note": "BLOCKED for the current combined Cracked Java + Geyser/Floodgate plan: Geyser warns offline-mode authenticators are unsupported. Do not install until a supported authentication architecture is chosen.",
+      "status": "blocked-pending-auth-architecture"
+    },
     {
       "slug": "viabackwards",
       "name": "ViaBackwards",
