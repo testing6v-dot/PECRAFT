@@ -1,6 +1,6 @@
 # NOXcraft plugin-by-plugin review — Paper 1.21.1
 
-This is a configuration/readiness review of the 40 entries in `setup/noxcraft-plugins.json` (16 essential + 24 optional). It is **not** a claim that all 40 have been installed or runtime-tested on Falix. A plugin is only confirmed working after it is loaded on the actual server and its commands/configuration are tested.
+This is a configuration/readiness review of the 40 entries in `setup/noxcraft-plugins.json` (15 essential + 25 optional). It is **not** a claim that all 40 have been installed or runtime-tested on Falix. A plugin is only confirmed working after it is loaded on the actual server and its commands/configuration are tested.
 
 ## Critical architecture checks before installation
 
@@ -10,12 +10,11 @@ This is a configuration/readiness review of the 40 entries in `setup/noxcraft-pl
 4. **The current NOXcraftCore shop and EconomyShopGUI overlap.** Pick one main GUI shop. NOXcraftCore already registers `/shop`; avoid two plugins trying to own the same command.
 5. **Do not install every optional plugin at once.** Install in small groups, restart, inspect logs, and test before continuing.
 
-## Essential plugins (16)
+## Essential plugins (15)
 
 | Plugin | Purpose | What must be configured / checked | Readiness |
 |---|---|---|---|
 | LuckPerms | Ranks and permissions | Create groups; assign only needed nodes; do not give wildcard permissions to staff; verify owner account identity before granting owner/OP. | Required configuration |
-| AuthMe Reloaded | Password login for offline-mode Java | Select the Paper 1.21 jar; keep SQLite initially; enable async tasks; set login/register limits and command restrictions; test case-sensitive names and sessions. Do not assume it is compatible with Geyser/Floodgate in this offline-mode design. | Architecture blocker with current cross-play plan |
 | EssentialsX | Commands and economy provider | Install the core EssentialsX jar; enable economy; set starting balance, currency name, homes/warps only if not duplicated; Vault hooks into this provider. | Required configuration |
 | Vault | Economy/permissions bridge | No standalone economy; must detect EssentialsX economy provider. Confirm NOXcraftCore logs Vault economy=true. | Dependency |
 | WorldEdit | Region selection/build tools | Restrict build commands to trusted builders/admins; test wand selection; don't grant broad permissions to helpers. | Required configuration |
@@ -31,11 +30,12 @@ This is a configuration/readiness review of the 40 entries in `setup/noxcraft-pl
 | PacketEvents | Packet/event library | Install only the version required by the chosen GrimAC/AuthMe features; avoid duplicate or mismatched copies. | Dependency/version check |
 | spark | Performance diagnostics | Use on demand for a short profile when lag occurs; do not continuously profile without reason; inspect reports before changing settings. | Ready after install |
 
-## Optional plugins (24)
+## Optional plugins (25)
 
 | Plugin | Purpose | What must be configured / checked | Readiness |
 |---|---|---|---|
 | ViaBackwards | Older Java clients on newer server | Install only if older clients are desired; pair with ViaVersion and test exact protocol range. | Optional |
+| AuthMe Reloaded | Password login for offline-mode Java | BLOCKED for the current combined Cracked Java + Geyser/Floodgate plan. Only consider after selecting and testing a supported authentication architecture. | Blocked pending auth architecture |
 | GriefPrevention | Player land claims | Configure claim blocks, trust rules and world list; test overlap with WorldGuard; don't add another claims plugin. | Optional; claims setup |
 | Multiverse-Core | Manage multiple worlds | Register existing NOXcraft worlds; set world access/permissions; avoid duplicate world creation or conflicting spawn settings. | Optional; overlaps core world manager |
 | FancyNpcs | Configurable NPCs | Create NPCs only if replacing the current built-in selector NPCs; set click actions and permissions; test Bedrock interaction. | Optional; avoid duplicate selectors |
