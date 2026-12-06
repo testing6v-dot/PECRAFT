@@ -1,7 +1,7 @@
 {
-  "minecraft_version": "1.21.1",
-  "server_software": "paper",
-  "note": "Curated Paper plugin catalogue. Optional entries are not auto-installed. AuthMe Reloaded is blocked pending a supported cracked-Java + Bedrock authentication design. Verify every plugin against the exact server build.",
+  "minecraft_version": "26.3",
+  "server_software": "Paper",
+  "note": "Target upgrade: Minecraft Java 26.3 on Paper with Java 25+. Existing plugin/core builds targeting Paper 1.21.1 are NOT presumed compatible. Rebuild and verify each plugin before deployment. This catalogue is a candidate list, not an instruction to install every entry. Mandatory rules acceptance is planned as a join gate in NOXcraftCore; do not claim active until the updated core is built, installed and tested.",
   "essential": [
     {
       "slug": "luckperms",
@@ -214,5 +214,6 @@
       "group": "operations",
       "note": "Use during updates; do not lock players out unexpectedly."
     }
-  ]
+  ],
+  "java_version": 25
 }
