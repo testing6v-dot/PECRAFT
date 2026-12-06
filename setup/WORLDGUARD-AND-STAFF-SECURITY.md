@@ -80,3 +80,20 @@ These are separate third-party plugins and must be installed from their official
 - [ ] Check startup logs for plugin errors before inviting players.
 
 **Important:** NOXcraftCore's small home-radius protection is not a replacement for WorldGuard or a full claims plugin. GrimAC is one layer, not a guarantee against cheating. Security depends on correct host settings, plugin configuration, permissions, updates, and tested backups.
+
+
+## Java Cracked + Bedrock access (NOXcraft)
+
+This setup intentionally allows Java clients without Microsoft/Mojang account authentication. In `server.properties`, set `online-mode=false` and (for modern Paper builds) `enforce-secure-profile=false`. This removes official Java account verification and creates an impersonation risk: a player may attempt to join using another person's Java name. Do not assume a Java username is proof of identity.
+
+### Required safeguards before public launch
+- Install AuthMe Reloaded from its official project source, and verify the exact Paper/Minecraft version is supported. Configure registration/login, password length and attempt limits, session behavior, and command restrictions. Never reuse your hosting-panel password as an in-game password.
+- Keep the whitelist enabled while configuring and testing. Only disable it after login protection, staff permissions, and lobby restrictions have been tested.
+- Never grant OP automatically based on a username. Keep OP limited to the actual server owner and use LuckPerms for staff roles. Use a separate, carefully protected owner account.
+- Keep console, panel, SFTP, RCON, and Discord bot credentials private. Keep RCON disabled unless required.
+- Geyser + Floodgate allow Bedrock clients to connect through the Geyser listener. Configure Floodgate according to its official instructions; do not use username prefixes as an authorization rule.
+- Bedrock needs a reachable UDP port for Geyser (commonly 19132/UDP). Confirm the host provides and exposes a UDP allocation; a Java TCP port alone is not enough. Preserve any host-assigned port and configure Geyser to use it.
+- Test with separate Java cracked, Java premium, and Bedrock accounts. Verify that one player cannot access another player's account or staff permissions.
+
+### Limitations
+Offline-mode Java identities are not verified by Microsoft/Mojang. AuthMe adds a separate password layer but cannot make offline-mode identities equivalent to authenticated premium accounts. Bedrock console access can also depend on the console platform's server-joining restrictions. Do not promise every console can connect until tested.
