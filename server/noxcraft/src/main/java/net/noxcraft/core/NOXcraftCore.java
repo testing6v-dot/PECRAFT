@@ -16,6 +16,10 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.attribute.Attribute;
+import org.bukkit.ban.BanList;
+import org.bukkit.configuration.file.YamlConfiguration;
+import java.io.File;
+import java.lang.reflect.Method;
 
 public final class NOXcraftCore extends JavaPlugin implements Listener, CommandExecutor {
     private static final String PREFIX="§8[§5NOXcraft§8] §r";
@@ -25,16 +29,25 @@ public final class NOXcraftCore extends JavaPlugin implements Listener, CommandE
     private final Map<Integer,String> menuTargets=new HashMap<>();
     private final Map<Integer,ShopItem> shopItems=new HashMap<>();
     private Economy economy;
+    private File rulesFile;
+    private YamlConfiguration rulesData;
+    private static final int RULES_VERSION = 1;
+    private static final String RULES_MENU = "§5NOXcraft §8» §eServer Rules";
+    private static final String DISCORD_INVITE = "https://discord.gg/jPTt7zrmxk";
+    private String activeEvent = "";
 
     private record ShopItem(Material material,double price) {}
 
     @Override public void onEnable() {
         saveDefaultConfig();
-        for(String cmd: List.of("nox","sethome","home","delhome","homes","shop","adminshop","eco")) {
+        for(String cmd: List.of("nox","sethome","home","delhome","homes","shop","adminshop","eco","noxban","noxevent","rules")) {
             PluginCommand c=getCommand(cmd);
             if(c!=null)c.setExecutor(this);
         }
         getServer().getPluginManager().registerEvents(this,this);
+        rulesFile = new File(getDataFolder(), "rules.yml");
+        if (!rulesFile.exists()) { getDataFolder().mkdirs(); try { rulesFile.createNewFile(); } catch (Exception ex) { getLogger().severe("Could not create rules.yml: " + ex.getMessage()); } }
+        rulesData = YamlConfiguration.loadConfiguration(rulesFile);
         setupEconomy();
         getLogger().info("NOXcraftCore enabled. Vault economy: "+(economy!=null));
     }
@@ -46,6 +59,28 @@ public final class NOXcraftCore extends JavaPlugin implements Listener, CommandE
 
     @Override public boolean onCommand(CommandSender s,Command c,String label,String[] a) {
         String cmd=c.getName().toLowerCase(Locale.ROOT);
+
+        if(cmd.equals("rules")) { if(s instanceof Player p) openRules(p); return true; }
+        if(cmd.equals("noxban")) {
+            if(!s.hasPermission("noxcraft.ban")) return deny(s);
+            if(a.length < 2) { s.sendMessage(PREFIX+"§c/noxban <player> <reason>"); return true; }
+            String targetName=a[0], reason=String.join(" ",Arrays.copyOfRange(a,1,a.length));
+            Bukkit.getBanList(BanList.Type.NAME).addBan(targetName, reason, null, s.getName());
+            Player target=Bukkit.getPlayerExact(targetName);
+            if(target!=null) target.kickPlayer("§cYou are banned from NOXcraft.\n§7Reason: §f"+reason+"\n\n§eAppeal: join Discord and open a ticket:\n§b"+DISCORD_INVITE);
+            Bukkit.broadcastMessage(PREFIX+"§c"+targetName+" §7was banned. §cReason: §f"+reason);
+            for(Player staff:Bukkit.getOnlinePlayers()) if(staff.hasPermission("noxcraft.ban")) staff.sendMessage(PREFIX+"§eBan recorded by "+s.getName()+": "+targetName+" — "+reason);
+            s.sendMessage(PREFIX+"§aBan applied. The ban message includes the reason and Discord appeal link."); return true;
+        }
+        if(cmd.equals("noxevent")) {
+            if(a.length==0) { s.sendMessage(PREFIX+"§e/noxevent setspawn | start <name> | join | stop | info"); return true; }
+            if(a[0].equalsIgnoreCase("setspawn") && s instanceof Player p && p.hasPermission("noxcraft.event.admin")) { getConfig().set("events.spawn",p.getLocation()); saveConfig(); p.sendMessage(PREFIX+"§aEvent spawn saved."); return true; }
+            if(a[0].equalsIgnoreCase("start") && s.hasPermission("noxcraft.event.admin") && a.length>=2) { activeEvent=String.join(" ",Arrays.copyOfRange(a,1,a.length)); Bukkit.broadcastMessage(PREFIX+"§dEvent started: §f"+activeEvent+" §7Use §e/noxevent join"); return true; }
+            if(a[0].equalsIgnoreCase("stop") && s.hasPermission("noxcraft.event.admin")) { if(activeEvent.isBlank()) { s.sendMessage(PREFIX+"§cNo active event."); return true; } Bukkit.broadcastMessage(PREFIX+"§cEvent ended: §f"+activeEvent); activeEvent=""; return true; }
+            if(a[0].equalsIgnoreCase("join") && s instanceof Player p) { if(activeEvent.isBlank()) { p.sendMessage(PREFIX+"§cThere is no active event."); return true; } Location loc=getConfig().getLocation("events.spawn"); if(loc==null || loc.getWorld()==null) { p.sendMessage(PREFIX+"§cEvent spawn is not configured. Ask staff."); return true; } p.teleportAsync(loc); p.sendMessage(PREFIX+"§aJoining event: §f"+activeEvent); return true; }
+            if(a[0].equalsIgnoreCase("info")) { s.sendMessage(PREFIX+(activeEvent.isBlank()?"§7No active event.":"§dActive event: §f"+activeEvent)); return true; }
+            return deny(s);
+        }
         if(cmd.equals("nox")) {
             if(a.length==0||a[0].equalsIgnoreCase("menu")) {
                 if(s instanceof Player p)openWorldMenu(p); else s.sendMessage("Players only.");
@@ -107,6 +142,59 @@ public final class NOXcraftCore extends JavaPlugin implements Listener, CommandE
         }
         return false;
     }
+
+
+    private boolean hasAcceptedRules(Player p) { return rulesData != null && rulesData.getInt("accepted."+p.getUniqueId(),0) == RULES_VERSION; }
+    private void saveRulesAcceptance(Player p) {
+        rulesData.set("accepted."+p.getUniqueId(),RULES_VERSION);
+        try { rulesData.save(rulesFile); } catch(Exception ex) { getLogger().severe("Could not save rules acceptance: "+ex.getMessage()); }
+    }
+    private boolean authMeReady(Player p) {
+        if (!Bukkit.getPluginManager().isPluginEnabled("AuthMe")) return true;
+        try {
+            Class<?> api=Class.forName("fr.xephi.authme.api.v3.AuthMeApi");
+            Object instance=api.getMethod("getInstance").invoke(null);
+            Method check=api.getMethod("isAuthenticated",Player.class);
+            return Boolean.TRUE.equals(check.invoke(instance,p));
+        } catch(Exception ex) { return false; }
+    }
+    @EventHandler public void onJoinForRules(PlayerJoinEvent e) {
+        Player p=e.getPlayer();
+        new org.bukkit.scheduler.BukkitRunnable() {
+            int attempts=0;
+            @Override public void run() {
+                if(!p.isOnline()) { cancel(); return; }
+                if(authMeReady(p)) { cancel(); if(!hasAcceptedRules(p)) openRules(p); return; }
+                if(++attempts>=300) { cancel(); p.kickPlayer("§cPlease complete server registration/login, then reconnect."); }
+            }
+        }.runTaskTimer(this,40L,20L);
+    }
+    private void openRules(Player p) {
+        Inventory inv=Bukkit.createInventory(null,54,RULES_MENU);
+        String[] rules={"احترم كل اللاعبين وممنوع التنمر أو المضايقة.","ممنوع السبام والإعلانات العشوائية.","ممنوع الغش أو استغلال الثغرات.","ممنوع تخريب ممتلكات الآخرين.","التزم بتعليمات الإدارة واعترض بأدب.","ممنوع انتحال شخصية لاعب أو إداري.","ممنوع الروابط الضارة وطلب كلمات المرور.","استخدم العوالم والقنوات المخصصة.","العقوبات حسب المخالفة ويمكن استئنافها.","احمِ حسابك ولا تشارك بيانات الدخول."};
+        for(int i=0;i<rules.length;i++) { ItemStack paper=new ItemStack(Material.PAPER); ItemMeta meta=paper.getItemMeta(); meta.setDisplayName("§eالقانون "+(i+1)); meta.setLore(List.of("§7"+rules[i])); paper.setItemMeta(meta); inv.setItem(10+i,paper); }
+        ItemStack accept=new ItemStack(Material.LIME_WOOL); ItemMeta am=accept.getItemMeta(); am.setDisplayName("§aأوافق على القوانين"); am.setLore(List.of("§7اضغط للموافقة وحفظها لحسابك.")); accept.setItemMeta(am); inv.setItem(49,accept);
+        ItemStack decline=new ItemStack(Material.RED_WOOL); ItemMeta dm=decline.getItemMeta(); dm.setDisplayName("§cمش موافق"); dm.setLore(List.of("§7سيتم إخراجك من السيرفر.")); decline.setItemMeta(dm); inv.setItem(53,decline);
+        p.openInventory(inv);
+    }
+    @EventHandler public void onRulesClick(InventoryClickEvent e) {
+        if(!RULES_MENU.equals(e.getView().getTitle())) return; e.setCancelled(true);
+        if(!(e.getWhoClicked() instanceof Player p)) return;
+        if(e.getRawSlot()==49) { saveRulesAcceptance(p); p.closeInventory(); p.sendMessage(PREFIX+"§aتم حفظ موافقتك. مش هتحتاج توافق تاني إلا لو القوانين اتحدثت."); }
+        else if(e.getRawSlot()==53) p.kickPlayer("§cلا يمكنك اللعب بدون الموافقة على قوانين NOXcraft.");
+    }
+    @EventHandler public void onRulesClose(org.bukkit.event.inventory.InventoryCloseEvent e) {
+        if(!RULES_MENU.equals(e.getView().getTitle()) || !(e.getPlayer() instanceof Player p)) return;
+        if(!hasAcceptedRules(p) && p.isOnline()) Bukkit.getScheduler().runTaskLater(this,()->{ if(p.isOnline()&&!hasAcceptedRules(p)) openRules(p); },1L);
+    }
+    @EventHandler public void onRulesMove(PlayerMoveEvent e) {
+        if(!hasAcceptedRules(e.getPlayer()) && e.getTo()!=null && (e.getFrom().getX()!=e.getTo().getX() || e.getFrom().getY()!=e.getTo().getY() || e.getFrom().getZ()!=e.getTo().getZ())) e.setTo(e.getFrom());
+    }
+    @EventHandler public void onRulesChat(AsyncPlayerChatEvent e) { if(!hasAcceptedRules(e.getPlayer())) e.setCancelled(true); }
+    @EventHandler public void onRulesCommand(PlayerCommandPreprocessEvent e) { if(!hasAcceptedRules(e.getPlayer()) && !e.getMessage().toLowerCase(Locale.ROOT).startsWith("/rules")) e.setCancelled(true); }
+    @EventHandler public void onRulesInteract(PlayerInteractEvent e) { if(!hasAcceptedRules(e.getPlayer())) e.setCancelled(true); }
+    @EventHandler public void onRulesDrop(PlayerDropItemEvent e) { if(!hasAcceptedRules(e.getPlayer())) e.setCancelled(true); }
+    @EventHandler public void onRulesPickup(org.bukkit.event.entity.EntityPickupItemEvent e) { if(e.getEntity() instanceof Player p && !hasAcceptedRules(p)) e.setCancelled(true); }
 
     private int parseSlot(String[] a){try{return a.length==0?1:Integer.parseInt(a[0]);}catch(Exception e){return -1;}}
     private boolean deny(CommandSender s){s.sendMessage(PREFIX+"§cYou don't have permission.");return true;}
