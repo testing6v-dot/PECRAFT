@@ -4,7 +4,7 @@ main: net.noxcraft.core.NOXcraftCore
 api-version: '26.3'
 author: NOXcraft
 depend: [Vault]
-softdepend: [Essentials, LuckPerms, PlaceholderAPI, TAB, WorldGuard, CoreProtect]
+softdepend: [Essentials, LuckPerms, PlaceholderAPI, TAB, WorldGuard, CoreProtect, AuthMe]
 description: NOXcraft worlds, homes, protected home zones, player shop and admin economy
 commands:
   nox:
