@@ -23,9 +23,9 @@ OWNER_USER_ID = 1418290276127997992
 
 # Ordered from highest to lowest. Coordinated dark-gold / jewel palette.
 RANKS = [
-    ("Owner", 0xE6B84A), ("Co-Owner", 0xB58AE0), ("Manager", 0xE39A55),
-    ("Admin", 0xE16B70), ("Moderator", 0x65A9E8), ("Helper", 0x55C7B0),
-    ("Media", 0xD88CE8), ("VIP", 0xF0CF68), ("Player", 0xAAB4C0),
+    ("Owner", 0xF1C75B), ("Co-Owner", 0xC6A0F6), ("Manager", 0x9B8AFB),
+    ("Admin", 0xF06A8B), ("Moderator", 0x55A8E8), ("Helper", 0x55C7B0),
+    ("Media", 0xE58AD6), ("VIP", 0xE8C66A), ("Player", 0xA7B2C4),
 ]
 STAFF_ROLES = {"Owner", "Co-Owner", "Manager", "Admin", "Moderator", "Helper"}
 
@@ -36,7 +36,7 @@ def rank_permissions(name: str) -> discord.Permissions:
                       kick_members=True, ban_members=True, moderate_members=True,
                       manage_messages=True, manage_nicknames=True, manage_events=True,
                       view_audit_log=True, manage_webhooks=True, manage_threads=True,
-                      mention_everyone=True),
+                      mention_everyone=True, manage_emojis_and_stickers=True),
         "Co-Owner": dict(manage_roles=True, manage_channels=True, kick_members=True,
                          ban_members=True, moderate_members=True, manage_messages=True,
                          manage_nicknames=True, manage_events=True, view_audit_log=True),
@@ -290,6 +290,14 @@ async def rebuild_server(interaction: discord.Interaction):
         missing.append("Manage Channels")
     if not me.guild_permissions.manage_roles:
         missing.append("Manage Roles")
+    target = guild.get_member(OWNER_USER_ID)
+    if target is None:
+        try:
+            target = await guild.fetch_member(OWNER_USER_ID)
+        except discord.NotFound:
+            target = None
+    if target is not None and target.id != guild.owner_id and target.top_role >= me.top_role:
+        missing.append("Move the bot's top role ABOVE the configured Owner account's highest role")
     if missing:
         await interaction.followup.send(
             "Rebuild stopped BEFORE deleting anything. The bot is missing: **"
@@ -349,26 +357,39 @@ async def rebuild_server(interaction: discord.Interaction):
     elif target is None:
         log.warning("Configured Owner account %s is not a member of this server.", OWNER_USER_ID)
 
-    # Recreate categories with explicit access rules, then sync channels to them.
+    # Public information is readable; only explicitly open channels allow Player chat.
+    open_text_channels = {
+        "💬・general-chat", "🤝・introductions", "🏢・companies", "📸・media",
+        "🤖・bot-commands", "🧭・minecraft", "🎉・events", "💡・suggestions",
+        "📝・company-applications", "🤝・company-partnerships", "💳・bank-support",
+        "🛒・trading", "🐛・bug-reports", "🎬・content-creators", "📷・screenshots",
+        "🎨・fan-art",
+    }
+    private_channels = {"💼・company-chat"}
+    read_only = {
+        "👋・welcome", "📜・rules", "📢・announcements", "🎭・get-roles",
+        "🏆・leaderboards", "🏢・company-directory", "📣・company-news",
+        "🏦・bank-info", "📊・market-prices", "🎫・open-a-ticket",
+        "⚖️・ban-appeals", "📖・server-guide", "🧭・worlds-guide",
+        "💰・economy-guide", "🛡️・security-guide", "❓・faq",
+    }
+    player_role = created_roles["Player"]
     for cat_name, channels in LAYOUT.items():
         private = cat_name == "🛡️・STAFF HQ"
-        gated = cat_name in {"💬・COMMUNITY", "🎮・GAMES & EVENTS", "🔊・VOICE LOUNGE"}
-        player_role = created_roles["Player"]
+        voice_category = cat_name == "🔊・VOICE LOUNGE"
         overwrites = {
             guild.default_role: discord.PermissionOverwrite(
-                view_channel=not private,
-                send_messages=False if gated else None,
-                add_reactions=False if gated else None,
-                connect=False if cat_name == "🔊・VOICE LOUNGE" else None,
+                view_channel=not private, send_messages=False, add_reactions=False,
+                connect=False if voice_category else None,
+            ),
+            player_role: discord.PermissionOverwrite(
+                view_channel=not private, send_messages=False, read_message_history=True,
+                add_reactions=True, connect=True if voice_category else None,
+                speak=True if voice_category else None,
             ),
             me: discord.PermissionOverwrite(view_channel=True, send_messages=True, manage_channels=True,
                                             read_message_history=True, connect=True, speak=True),
         }
-        if gated:
-            overwrites[player_role] = discord.PermissionOverwrite(
-                view_channel=True, send_messages=True, read_message_history=True,
-                add_reactions=True, connect=True, speak=True
-            )
         for role in created_roles.values():
             if role.name in STAFF_ROLES:
                 overwrites[role] = discord.PermissionOverwrite(
@@ -377,32 +398,41 @@ async def rebuild_server(interaction: discord.Interaction):
                     connect=True, speak=True
                 )
         category = await guild.create_category(cat_name, overwrites=overwrites)
-
         for channel_name, topic in channels:
-            is_voice = cat_name == "🔊・VOICE LOUNGE"
             channel_overwrites = dict(category.overwrites)
-            if channel_name == "💼・company-chat":
-                channel_overwrites[guild.default_role] = discord.PermissionOverwrite(view_channel=False)
-                for role in created_roles.values():
-                    if role.name in STAFF_ROLES:
-                        channel_overwrites[role] = discord.PermissionOverwrite(
-                            view_channel=True, send_messages=True, read_message_history=True
-                        )
+            is_voice = voice_category
+            if channel_name in open_text_channels:
+                channel_overwrites[player_role] = discord.PermissionOverwrite(
+                    view_channel=True, send_messages=True, read_message_history=True,
+                    add_reactions=True, attach_files=True, embed_links=True
+                )
+            if channel_name in private_channels:
+                channel_overwrites[guild.default_role] = discord.PermissionOverwrite(view_channel=False, send_messages=False)
+                channel_overwrites[player_role] = discord.PermissionOverwrite(view_channel=False, send_messages=False)
             if channel_name == "🔒・Staff Voice":
                 channel_overwrites[guild.default_role] = discord.PermissionOverwrite(view_channel=False, connect=False)
+                channel_overwrites[player_role] = discord.PermissionOverwrite(view_channel=False, connect=False)
                 for role in created_roles.values():
                     if role.name in STAFF_ROLES:
-                        channel_overwrites[role] = discord.PermissionOverwrite(
-                            view_channel=True, connect=True, speak=True
-                        )
+                        channel_overwrites[role] = discord.PermissionOverwrite(view_channel=True, connect=True, speak=True)
             if is_voice:
                 await guild.create_voice_channel(
                     channel_name, category=category, overwrites=channel_overwrites,
                     reason="NOXcraft voice room setup"
                 )
             else:
+                if channel_name in open_text_channels:
+                    policy = "OPEN CHAT • Players and staff can send messages."
+                elif channel_name in private_channels:
+                    policy = "PRIVATE • Staff roles only."
+                elif channel_name in read_only:
+                    policy = "READ ONLY • Members can view; only staff/bots can publish."
+                else:
+                    policy = "STAFF POSTING • Members can read; only staff can publish."
+                base_topic = topic or "NOXcraft community channel."
+                final_topic = f"{base_topic} | {policy}"
                 await guild.create_text_channel(
-                    channel_name, topic=topic, category=category,
+                    channel_name, topic=final_topic[:1024], category=category,
                     overwrites=channel_overwrites, reason="NOXcraft text channel setup"
                 )
             made_channels.append(channel_name)
