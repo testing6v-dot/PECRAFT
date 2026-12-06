@@ -322,7 +322,7 @@ public final class NOXcraftCore extends JavaPlugin implements Listener, CommandE
     @EventHandler public void onDeath(PlayerDeathEvent e){
         Player victim=e.getEntity();if(!victim.getWorld().getName().equalsIgnoreCase(getConfig().getString("worlds.lifesteal","nox_lifesteal")))return;
         Player killer=victim.getKiller();if(killer==null)return;
-        var va=victim.getAttribute(Attribute.GENERIC_MAX_HEALTH);var ka=killer.getAttribute(Attribute.GENERIC_MAX_HEALTH);if(va==null||ka==null)return;
+        var va=victim.getAttribute(Attribute.MAX_HEALTH);var ka=killer.getAttribute(Attribute.MAX_HEALTH);if(va==null||ka==null)return;
         va.setBaseValue(Math.max(2,va.getBaseValue()-2));ka.setBaseValue(Math.min(40,ka.getBaseValue()+2));
         killer.sendMessage(PREFIX+"§aYou gained a heart.");victim.sendMessage(PREFIX+"§cYou lost a heart.");
     }
