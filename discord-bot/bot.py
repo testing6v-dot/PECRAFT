@@ -46,14 +46,44 @@ LAYOUT = {
         ("🏆・leaderboards", "النتائج ولوحات الصدارة"),
         ("💡・suggestions", "اقتراحات المجتمع"),
     ],
-    "🎫・SUPPORT": [
-        ("🎫・open-a-ticket", "افتح تذكرة للدعم أو الاستئناف"),
+    "🏢・COMPANIES": [
+        ("🏢・company-directory", "دليل الشركات والمجموعات"),
+        ("📝・company-applications", "طلبات إنشاء شركة"),
+        ("📣・company-news", "إعلانات الشركات"),
+        ("🤝・company-partnerships", "الشراكات والتعاون"),
+        ("💼・company-chat", "نقاشات أصحاب الشركات"),
+    ],
+    "🏦・BANK & ECONOMY": [
+        ("🏦・bank-info", "معلومات البنك والأنظمة الاقتصادية داخل اللعبة"),
+        ("💳・bank-support", "استفسارات البنك داخل اللعبة"),
+        ("📊・market-prices", "أسعار السوق والتجارة"),
+        ("🛒・trading", "التبادل والتجارة بين اللاعبين"),
+    ],
+    "🎫・SUPPORT CENTER": [
+        ("🎫・open-a-ticket", "افتح تذكرة دعم أو استفسار"),
+        ("⚖️・ban-appeals", "معلومات استئناف قرارات الحظر"),
+        ("🐛・bug-reports", "الإبلاغ عن المشاكل والأخطاء"),
+        ("💡・staff-requests", "طلبات الإدارة والمساعدة"),
+    ],
+    "📚・GUIDES & INFO": [
+        ("📖・server-guide", "شرح السيرفر وطريقة اللعب"),
+        ("🧭・worlds-guide", "شرح العوالم والانتقال بينها"),
+        ("💰・economy-guide", "شرح الاقتصاد والمتاجر"),
+        ("🛡️・security-guide", "نصائح حماية الحساب"),
+        ("❓・faq", "الأسئلة المتكررة"),
+    ],
+    "🎨・CREATORS": [
+        ("🎬・content-creators", "صناع المحتوى"),
+        ("📷・screenshots", "لقطات من اللعب"),
+        ("🎨・fan-art", "تصميمات ورسومات المجتمع"),
     ],
     "🔊・VOICE LOUNGE": [
         ("🔊・General Voice", None),
         ("🎮・Gaming Room 1", None),
         ("🎮・Gaming Room 2", None),
         ("🎵・Music Lounge", None),
+        ("🏢・Company Meeting", None),
+        ("🎉・Event Stage", None),
         ("🔒・Staff Voice", None),
     ],
     "🛡️・STAFF HQ": [
