@@ -180,46 +180,13 @@ class AppealView(discord.ui.View):
     def __init__(self):
         super().__init__(timeout=None)
 
-    @discord.ui.button(label="فتح تذكرة استئناف", style=discord.ButtonStyle.primary, emoji="🎫", custom_id="nox:appeal:open")
-    async def open_appeal(self, interaction: discord.Interaction, button: discord.ui.Button):
-        guild = bot.get_guild(GUILD_ID)
-        if guild is None:
-            return await interaction.response.send_message("السيرفر غير متاح حاليًا. جرّب لاحقًا.", ephemeral=True)
-        existing = None
-        with db() as con:
-            row = con.execute("SELECT channel_id FROM tickets WHERE guild_id=? AND user_id=? AND kind='appeal'", (guild.id, interaction.user.id)).fetchone()
-            if row:
-                existing = guild.get_channel(row[0])
-        if existing:
-            return await interaction.response.send_message(f"عندك تذكرة مفتوحة بالفعل: {existing.mention}", ephemeral=True)
-        category = discord.utils.get(guild.categories, name="🎫・SUPPORT")
-        overwrites = {
-            guild.default_role: discord.PermissionOverwrite(view_channel=False),
-            guild.me: discord.PermissionOverwrite(view_channel=True, send_messages=True, manage_channels=True),
-        }
-        # Discord يمنع العضو المحظور من رؤية قنوات السيرفر؛ نفك الحظر بعد طلب الاستئناف.
-        try:
-            await guild.unban(discord.Object(id=interaction.user.id), reason="User requested a ban appeal")
-        except discord.NotFound:
-            pass
-        except discord.Forbidden:
-            return await interaction.response.send_message("البوت يحتاج صلاحية Unban Members لفتح الاستئناف.", ephemeral=True)
-        user_ref = discord.Object(id=interaction.user.id)
-        overwrites[user_ref] = discord.PermissionOverwrite(view_channel=True, send_messages=True, read_message_history=True, attach_files=True)
-        for role in guild.roles:
-            if role.name in STAFF_ROLES:
-                overwrites[role] = discord.PermissionOverwrite(view_channel=True, send_messages=True, read_message_history=True)
-        channel = await guild.create_text_channel(
-            name=f"appeal-{interaction.user.id}",
-            category=category,
-            overwrites=overwrites,
-            topic=f"Appeal ticket for {interaction.user} ({interaction.user.id})",
-            reason="User opened ban appeal",
+    @discord.ui.button(label="Appeal information", style=discord.ButtonStyle.secondary, emoji="ℹ️", custom_id="nox:appeal:info")
+    async def appeal_info(self, interaction: discord.Interaction, button: discord.ui.Button):
+        await interaction.response.send_message(
+            "Your ban appeal must be reviewed by NOXcraft staff. This button does not remove your ban "
+            "or grant server access automatically. Please wait for a staff decision.",
         )
-        with db() as con:
-            con.execute("INSERT OR REPLACE INTO tickets VALUES (?,?,?,?)", (guild.id, interaction.user.id, channel.id, "appeal"))
-        await channel.send(f"<@{interaction.user.id}> تم فتح طلب الاستئناف. ارجع للسيرفر من الرابط {SERVER_INVITE} ثم اكتب تفاصيل اعتراضك هنا.")
-        await interaction.response.send_message(f"تم فك الحظر وفتح قناة الاستئناف. ادخل السيرفر من الرابط {SERVER_INVITE} ثم افتح قناة appeal-{interaction.user.id}.", ephemeral=True)
+
 
 class TicketPanelView(discord.ui.View):
     def __init__(self):
@@ -274,12 +241,10 @@ async def on_member_join(member: discord.Member):
         row = con.execute("SELECT version FROM accepted WHERE guild_id=? AND user_id=?", (member.guild.id, member.id)).fetchone()
     if row and row[0] == RULES_VERSION:
         return
+    # The persistent rules panel is posted once by /setup. Never spam the rules channel on every join.
     channel = discord.utils.get(member.guild.text_channels, name="👋・welcome")
     if channel:
-        await channel.send(f"أهلاً {member.mention}! لازم تقرأ القوانين وتوافق عليها قبل المشاركة.")
-    rules_channel = discord.utils.get(member.guild.text_channels, name="📜・rules")
-    if rules_channel:
-        await rules_channel.send(f"{member.mention} اقرأ القوانين واضغط الموافقة:", embed=rules_embed(), view=RulesView())
+        await channel.send(f"Welcome {member.mention}! Please read #📜・rules and click **Accept Rules** before chatting.")
 
 async def rebuild_server(interaction: discord.Interaction):
     guild = interaction.guild
