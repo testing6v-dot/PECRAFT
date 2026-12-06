@@ -73,6 +73,17 @@
       "slug": "grimac",
       "name": "GrimAC",
       "group": "anti-cheat"
+    },
+    {
+      "slug": "packetevents",
+      "name": "PacketEvents",
+      "group": "anti-cheat-dependency",
+      "note": "Packet/event library used by some anti-cheat builds; keep compatible with the selected GrimAC release."
+    },
+    {
+      "slug": "spark",
+      "name": "spark",
+      "group": "performance-diagnostics"
     }
   ],
   "optional": [
@@ -167,6 +178,40 @@
       "slug": "drivebackupv2",
       "name": "DriveBackupV2",
       "group": "backups"
+    },
+    {
+      "slug": "advancedban",
+      "name": "AdvancedBan",
+      "group": "moderation",
+      "note": "Use as the single punishment-history system; configure appeals and staff permissions."
+    },
+    {
+      "slug": "betterrtp",
+      "name": "BetterRTP",
+      "group": "random-teleport",
+      "note": "Configure safe destinations and exclude protected regions."
+    },
+    {
+      "slug": "gsit",
+      "name": "GSit",
+      "group": "cosmetics-social"
+    },
+    {
+      "slug": "minimotd",
+      "name": "MiniMOTD",
+      "group": "server-list"
+    },
+    {
+      "slug": "inventoryrollbackplus",
+      "name": "InventoryRollbackPlus",
+      "group": "player-recovery",
+      "note": "Test restore commands and restrict them to senior staff."
+    },
+    {
+      "slug": "maintenance",
+      "name": "Maintenance",
+      "group": "operations",
+      "note": "Use during updates; do not lock players out unexpectedly."
     }
   ]
 }
