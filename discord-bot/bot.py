@@ -141,28 +141,29 @@ class AppealView(discord.ui.View):
             guild.default_role: discord.PermissionOverwrite(view_channel=False),
             guild.me: discord.PermissionOverwrite(view_channel=True, send_messages=True, manage_channels=True),
         }
-        if isinstance(interaction.user, discord.Member):
-            member = interaction.user
-        else:
-            try:
-                member = await guild.fetch_member(interaction.user.id)
-            except discord.NotFound:
-                return await interaction.response.send_message("لازم تكون داخل السيرفر لفتح تذكرة.", ephemeral=True)
-        overwrites[member] = discord.PermissionOverwrite(view_channel=True, send_messages=True, read_message_history=True, attach_files=True)
+        # Discord يمنع العضو المحظور من رؤية قنوات السيرفر؛ نفك الحظر بعد طلب الاستئناف.
+        try:
+            await guild.unban(discord.Object(id=interaction.user.id), reason="User requested a ban appeal")
+        except discord.NotFound:
+            pass
+        except discord.Forbidden:
+            return await interaction.response.send_message("البوت يحتاج صلاحية Unban Members لفتح الاستئناف.", ephemeral=True)
+        user_ref = discord.Object(id=interaction.user.id)
+        overwrites[user_ref] = discord.PermissionOverwrite(view_channel=True, send_messages=True, read_message_history=True, attach_files=True)
         for role in guild.roles:
             if role.name in STAFF_ROLES:
                 overwrites[role] = discord.PermissionOverwrite(view_channel=True, send_messages=True, read_message_history=True)
         channel = await guild.create_text_channel(
-            name=f"appeal-{member.name[:18]}",
+            name=f"appeal-{interaction.user.id}",
             category=category,
             overwrites=overwrites,
-            topic=f"Appeal ticket for {member} ({member.id})",
+            topic=f"Appeal ticket for {interaction.user} ({interaction.user.id})",
             reason="User opened ban appeal",
         )
         with db() as con:
-            con.execute("INSERT OR REPLACE INTO tickets VALUES (?,?,?,?)", (guild.id, member.id, channel.id, "appeal"))
-        await channel.send(f"{member.mention} اكتب سبب اعتراضك هنا، وسيقوم فريق الإدارة بمراجعة طلبك.")
-        await interaction.response.send_message(f"تم فتح التذكرة: {channel.mention}", ephemeral=True)
+            con.execute("INSERT OR REPLACE INTO tickets VALUES (?,?,?,?)", (guild.id, interaction.user.id, channel.id, "appeal"))
+        await channel.send(f"<@{interaction.user.id}> تم فتح طلب الاستئناف. ارجع للسيرفر من الرابط {SERVER_INVITE} ثم اكتب تفاصيل اعتراضك هنا.")
+        await interaction.response.send_message(f"تم فك الحظر وفتح قناة الاستئناف. ادخل السيرفر من الرابط {SERVER_INVITE} ثم افتح قناة appeal-{interaction.user.id}.", ephemeral=True)
 
 class TicketPanelView(discord.ui.View):
     def __init__(self):
@@ -239,12 +240,23 @@ async def setup_server(interaction: discord.Interaction):
         category = discord.utils.get(guild.categories, name=cat_name)
         if category is None:
             private = cat_name == "🛡️・STAFF HQ"
-            overwrites = {guild.default_role: discord.PermissionOverwrite(view_channel=not private)}
-            if private:
+            gated = cat_name in {"💬・COMMUNITY", "🎮・GAMES & EVENTS", "🔊・VOICE LOUNGE"}
+            overwrites = {guild.default_role: discord.PermissionOverwrite(view_channel=not private, send_messages=False if gated else None, connect=False if cat_name == "🔊・VOICE LOUNGE" else None)}
+            player_role = discord.utils.get(guild.roles, name="Player")
+            if player_role and gated:
+                overwrites[player_role] = discord.PermissionOverwrite(view_channel=True, send_messages=True, connect=True, speak=True)
+            if private or gated:
                 for role in guild.roles:
                     if role.name in STAFF_ROLES:
-                        overwrites[role] = discord.PermissionOverwrite(view_channel=True, send_messages=True, read_message_history=True)
+                        overwrites[role] = discord.PermissionOverwrite(view_channel=True, send_messages=True, read_message_history=True, connect=True, speak=True)
             category = await guild.create_category(cat_name, overwrites=overwrites)
+        # بوابة الموافقة تطبق أيضًا على الأقسام الموجودة مسبقًا.
+        gated = cat_name in {"💬・COMMUNITY", "🎮・GAMES & EVENTS", "🔊・VOICE LOUNGE"}
+        player_role = discord.utils.get(guild.roles, name="Player")
+        if gated:
+            await category.set_permissions(guild.default_role, view_channel=True, send_messages=False, connect=False if cat_name == "🔊・VOICE LOUNGE" else None)
+            if player_role:
+                await category.set_permissions(player_role, view_channel=True, send_messages=True, connect=True, speak=True)
         for channel_name, topic in channels:
             if channel_name.startswith(("🔊", "🎮", "🎵")) and cat_name == "🔊・VOICE LOUNGE":
                 if not discord.utils.get(guild.voice_channels, name=channel_name):
@@ -269,7 +281,7 @@ async def setup_server(interaction: discord.Interaction):
         await ticket_ch.send(embed=e, view=TicketPanelView())
     await interaction.followup.send(
         f"خلصت التجهيز. رتب جديدة: {len(made_roles)} | قنوات جديدة: {len(made_channels)}.\n"
-        "راجع ترتيب رتبة البوت يدويًا فوق الرتب التي أنشأها، ثم اختبر زر القوانين والتذاكر.",
+        "تم قفل الكتابة في أقسام المجتمع حتى يوافق العضو ويحصل على Player. ارفع رتبة البوت يدويًا فوق الرتب التي أنشأها. يلزم Unban Members لزر استئناف المحظورين.",
         ephemeral=True,
     )
 
