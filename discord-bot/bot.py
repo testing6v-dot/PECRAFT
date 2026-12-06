@@ -19,12 +19,38 @@ DB_PATH = BASE / "noxcraft_discord.db"
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("noxcraft")
 
+OWNER_USER_ID = 1418290276127997992
+
+# Ordered from highest to lowest. Coordinated dark-gold / jewel palette.
 RANKS = [
-    ("Owner", 0xD4AF37), ("Co-Owner", 0x9B59B6), ("Manager", 0xE67E22),
-    ("Admin", 0xE74C3C), ("Moderator", 0x3498DB), ("Helper", 0x1ABC9C),
-    ("Media", 0xE056FD), ("VIP", 0xF1C40F), ("Player", 0x95A5A6),
+    ("Owner", 0xE6B84A), ("Co-Owner", 0xB58AE0), ("Manager", 0xE39A55),
+    ("Admin", 0xE16B70), ("Moderator", 0x65A9E8), ("Helper", 0x55C7B0),
+    ("Media", 0xD88CE8), ("VIP", 0xF0CF68), ("Player", 0xAAB4C0),
 ]
 STAFF_ROLES = {"Owner", "Co-Owner", "Manager", "Admin", "Moderator", "Helper"}
+
+def rank_permissions(name: str) -> discord.Permissions:
+    # No Administrator permission is granted.
+    presets = {
+        "Owner": dict(manage_guild=True, manage_roles=True, manage_channels=True,
+                      kick_members=True, ban_members=True, moderate_members=True,
+                      manage_messages=True, manage_nicknames=True, manage_events=True,
+                      view_audit_log=True, manage_webhooks=True, manage_threads=True,
+                      mention_everyone=True),
+        "Co-Owner": dict(manage_roles=True, manage_channels=True, kick_members=True,
+                         ban_members=True, moderate_members=True, manage_messages=True,
+                         manage_nicknames=True, manage_events=True, view_audit_log=True),
+        "Manager": dict(manage_channels=True, kick_members=True, moderate_members=True,
+                        manage_messages=True, manage_events=True, view_audit_log=True),
+        "Admin": dict(kick_members=True, ban_members=True, moderate_members=True,
+                      manage_messages=True, manage_nicknames=True, view_audit_log=True),
+        "Moderator": dict(kick_members=True, moderate_members=True, manage_messages=True),
+        "Helper": dict(manage_messages=True),
+        "Media": dict(attach_files=True, embed_links=True),
+        "VIP": dict(use_external_emojis=True),
+        "Player": dict(send_messages=True, read_message_history=True, connect=True, speak=True),
+    }
+    return discord.Permissions(**presets.get(name, {}))
 
 LAYOUT = {
     "✦・📌 START-HERE": [
@@ -290,53 +316,94 @@ async def rebuild_server(interaction: discord.Interaction):
         except discord.Forbidden:
             log.warning("Could not delete role %s (%s)", role.name, role.id)
 
-    # Recreate roles.
-    for name, color in reversed(RANKS):
+    # Recreate roles with actual permission presets.
+    created_roles = {}
+    for name, color in RANKS:
         role = await guild.create_role(
             name=name, colour=discord.Colour(color),
-            hoist=name in STAFF_ROLES, mentionable=False,
+            permissions=rank_permissions(name),
+            hoist=name in STAFF_ROLES, mentionable=(name in {"VIP", "Media"}),
             reason="NOXcraft fresh setup",
         )
+        created_roles[name] = role
         made_roles.append(name)
 
-    # Recreate categories and channels with fresh permissions.
+    # Arrange roles from Owner (highest) down to Player, directly below the bot.
+    ordered = [created_roles[name] for name, _ in RANKS]
+    top_position = me.top_role.position - 1
+    positions = {role: top_position - index for index, role in enumerate(ordered)}
+    await guild.edit_role_positions(positions=positions)
+
+    # Give the configured account the Owner rank. Discord itself controls actual server ownership.
+    target = guild.get_member(OWNER_USER_ID)
+    if target is None:
+        try:
+            target = await guild.fetch_member(OWNER_USER_ID)
+        except discord.NotFound:
+            target = None
+    owner_role = created_roles["Owner"]
+    if target is not None and target.id != guild.owner_id and target.top_role < me.top_role:
+        await target.add_roles(owner_role, reason="Assign NOXcraft Owner rank")
+    elif target is not None and target.id == guild.owner_id:
+        log.info("Target account is already the actual server owner.")
+    elif target is None:
+        log.warning("Configured Owner account %s is not a member of this server.", OWNER_USER_ID)
+
+    # Recreate categories with explicit access rules, then sync channels to them.
     for cat_name, channels in LAYOUT.items():
         private = cat_name == "🛡️・STAFF HQ"
         gated = cat_name in {"💬・COMMUNITY", "🎮・GAMES & EVENTS", "🔊・VOICE LOUNGE"}
-        player_role = discord.utils.get(guild.roles, name="Player")
+        player_role = created_roles["Player"]
         overwrites = {
             guild.default_role: discord.PermissionOverwrite(
                 view_channel=not private,
                 send_messages=False if gated else None,
+                add_reactions=False if gated else None,
                 connect=False if cat_name == "🔊・VOICE LOUNGE" else None,
-            )
+            ),
+            me: discord.PermissionOverwrite(view_channel=True, send_messages=True, manage_channels=True,
+                                            read_message_history=True, connect=True, speak=True),
         }
-        if player_role and gated:
+        if gated:
             overwrites[player_role] = discord.PermissionOverwrite(
-                view_channel=True, send_messages=True, connect=True, speak=True
+                view_channel=True, send_messages=True, read_message_history=True,
+                add_reactions=True, connect=True, speak=True
             )
-        for role in guild.roles:
+        for role in created_roles.values():
             if role.name in STAFF_ROLES:
                 overwrites[role] = discord.PermissionOverwrite(
                     view_channel=True, send_messages=True, read_message_history=True,
+                    manage_messages=role.name in {"Owner", "Co-Owner", "Manager", "Admin", "Moderator"},
                     connect=True, speak=True
                 )
         category = await guild.create_category(cat_name, overwrites=overwrites)
+
         for channel_name, topic in channels:
-            is_voice = cat_name == "🔊・VOICE LOUNGE" and channel_name.startswith(("🔊", "🎮", "🎵"))
+            is_voice = cat_name == "🔊・VOICE LOUNGE"
+            channel_overwrites = dict(category.overwrites)
+            if channel_name == "💼・company-chat":
+                channel_overwrites[guild.default_role] = discord.PermissionOverwrite(view_channel=False)
+                for role in created_roles.values():
+                    if role.name in STAFF_ROLES:
+                        channel_overwrites[role] = discord.PermissionOverwrite(
+                            view_channel=True, send_messages=True, read_message_history=True
+                        )
+            if channel_name == "🔒・Staff Voice":
+                channel_overwrites[guild.default_role] = discord.PermissionOverwrite(view_channel=False, connect=False)
+                for role in created_roles.values():
+                    if role.name in STAFF_ROLES:
+                        channel_overwrites[role] = discord.PermissionOverwrite(
+                            view_channel=True, connect=True, speak=True
+                        )
             if is_voice:
-                await guild.create_voice_channel(channel_name, category=category)
+                await guild.create_voice_channel(
+                    channel_name, category=category, overwrites=channel_overwrites,
+                    reason="NOXcraft voice room setup"
+                )
             else:
-                channel_overwrites = {}
-                if private:
-                    channel_overwrites[guild.default_role] = discord.PermissionOverwrite(view_channel=False)
-                    for role in guild.roles:
-                        if role.name in STAFF_ROLES:
-                            channel_overwrites[role] = discord.PermissionOverwrite(
-                                view_channel=True, send_messages=True, read_message_history=True
-                            )
                 await guild.create_text_channel(
-                    channel_name, topic=topic, category=category, overwrites=channel_overwrites
+                    channel_name, topic=topic, category=category,
+                    overwrites=channel_overwrites, reason="NOXcraft text channel setup"
                 )
             made_channels.append(channel_name)
 
