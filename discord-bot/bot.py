@@ -294,7 +294,8 @@ async def setup_server(interaction: discord.Interaction):
                     made_channels.append(channel_name)
             elif not discord.utils.get(guild.text_channels, name=channel_name):
                 private = cat_name == "🛡️・STAFF HQ"
-                overwrites = None
+                # discord.py requires a dict for overwrites; an empty dict inherits category permissions.
+                overwrites = {}
                 if private:
                     overwrites = {guild.default_role: discord.PermissionOverwrite(view_channel=False)}
                     for role in guild.roles:
