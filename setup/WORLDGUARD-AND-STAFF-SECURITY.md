@@ -34,7 +34,7 @@ These are separate third-party plugins and must be installed from their official
 ## NOXcraft security baseline (apply before opening to everyone)
 
 ### 1. Server identity and access
-- Keep `online-mode=true` in `server.properties` for Java authentication. Do not switch it off to make joining easier.
+- NOXcraft's requested cracked-Java mode uses `online-mode=false` in the example. This intentionally disables Mojang/Microsoft verification and allows username impersonation attempts. Do not switch this on/off casually: changing it changes player identity/authentication behavior and must be paired with the chosen login architecture.
 - Keep `white-list=true` while configuring. Add only trusted testers, test, then decide when to open the server.
 - Never publish the hosting-panel password, SFTP credentials, console access, RCON password, bot tokens, or database credentials.
 - Enable two-factor authentication on the hosting account and GitHub account. Use unique passwords.
@@ -69,7 +69,7 @@ These are separate third-party plugins and must be installed from their official
 
 ### 6. Safe rollout checklist
 - [ ] Keep whitelist on during setup.
-- [ ] Confirm `online-mode=true`.
+- [ ] Confirm the authentication mode matches the selected design. For the requested cracked-Java design, the example uses `online-mode=false`; do not expose the server until identity/authentication testing is complete.
 - [ ] Confirm RCON is off unless required.
 - [ ] Enable 2FA on host and GitHub.
 - [ ] Only owner is OP.
@@ -87,7 +87,7 @@ These are separate third-party plugins and must be installed from their official
 This setup intentionally allows Java clients without Microsoft/Mojang account authentication. In `server.properties`, set `online-mode=false` and (for modern Paper builds) `enforce-secure-profile=false`. This removes official Java account verification and creates an impersonation risk: a player may attempt to join using another person's Java name. Do not assume a Java username is proof of identity.
 
 ### Required safeguards before public launch
-- Install AuthMe Reloaded from its official project source, and verify the exact Paper/Minecraft version is supported. Configure registration/login, password length and attempt limits, session behavior, and command restrictions. Never reuse your hosting-panel password as an in-game password.
+- AuthMe Reloaded is not approved for public deployment in the current combined Cracked Java + Geyser/Floodgate plan: Geyser's FAQ warns that offline-mode authenticator plugins are unsupported. Choose and test a supported authentication architecture first. If AuthMe is used in a Java-only offline-mode server, install the Paper 1.21 build and configure registration/login, password limits, sessions, and command restrictions. Never reuse your hosting-panel password as an in-game password.
 - Keep the whitelist enabled while configuring and testing. Only disable it after login protection, staff permissions, and lobby restrictions have been tested.
 - Never grant OP automatically based on a username. Keep OP limited to the actual server owner and use LuckPerms for staff roles. Use a separate, carefully protected owner account.
 - Keep console, panel, SFTP, RCON, and Discord bot credentials private. Keep RCON disabled unless required.
@@ -97,3 +97,7 @@ This setup intentionally allows Java clients without Microsoft/Mojang account au
 
 ### Limitations
 Offline-mode Java identities are not verified by Microsoft/Mojang. AuthMe adds a separate password layer but cannot make offline-mode identities equivalent to authenticated premium accounts. Bedrock console access can also depend on the console platform's server-joining restrictions. Do not promise every console can connect until tested.
+
+
+### Cross-play authentication warning
+Geyser's official FAQ warns that offline-mode authenticator plugins are not supported. Therefore the current combination of cracked Java + AuthMe + Geyser/Floodgate is not considered verified or ready for public launch. See the plugin-by-plugin audit in `setup/PLUGIN-BY-PLUGIN-AUDIT.md`. Do not assume the setup is safe merely because all JARs load.
