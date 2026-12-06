@@ -27,55 +27,55 @@ RANKS = [
 STAFF_ROLES = {"Owner", "Co-Owner", "Manager", "Admin", "Moderator", "Helper"}
 
 LAYOUT = {
-    "📌・START HERE": [
-        ("👋・welcome", "ترحيب بالأعضاء الجدد"),
-        ("📜・rules", "قوانين NOXcraft والموافقة عليها"),
-        ("📢・announcements", "إعلانات الإدارة"),
-        ("🎭・get-roles", "الأدوار والتنبيهات"),
+    "✦・📌 START-HERE": [
+        ("👋・welcome", "Welcome to the NOXcraft community"),
+        ("📜・rules", "Read the rules and accept to unlock the server"),
+        ("📢・announcements", "Official server announcements"),
+        ("🎭・get-roles", "Choose your community roles"),
     ],
     "💬・COMMUNITY": [
-        ("💬・general-chat", "الدردشة العامة"),
-        ("🤝・introductions", "عرّفنا بنفسك"),
-        ("🏢・companies", "الشركات والمشاريع داخل المجتمع"),
-        ("📸・media", "صور ومقاطع وإنجازات"),
-        ("🤖・bot-commands", "أوامر البوت"),
+        ("💬・general-chat", "Chat with the community"),
+        ("🤝・introductions", "Introduce yourself to everyone"),
+        ("🏢・companies", "Company hub and community projects"),
+        ("📸・media", "Share screenshots, clips and achievements"),
+        ("🤖・bot-commands", "Bot commands and help"),
     ],
     "🎮・GAMES & EVENTS": [
-        ("🧭・minecraft", "أخبار وعوالم ماينكرافت"),
-        ("🎉・events", "الفعاليات والمسابقات"),
-        ("🏆・leaderboards", "النتائج ولوحات الصدارة"),
-        ("💡・suggestions", "اقتراحات المجتمع"),
+        ("🧭・minecraft", "Minecraft news, updates and worlds"),
+        ("🎉・events", "Events, tournaments and community activities"),
+        ("🏆・leaderboards", "Scores, rankings and leaderboards"),
+        ("💡・suggestions", "Share ideas to improve NOXcraft"),
     ],
     "🏢・COMPANIES": [
-        ("🏢・company-directory", "دليل الشركات والمجموعات"),
-        ("📝・company-applications", "طلبات إنشاء شركة"),
-        ("📣・company-news", "إعلانات الشركات"),
-        ("🤝・company-partnerships", "الشراكات والتعاون"),
-        ("💼・company-chat", "نقاشات أصحاب الشركات"),
+        ("🏢・company-directory", "Browse registered community companies"),
+        ("📝・company-applications", "Apply to create a community company"),
+        ("📣・company-news", "Company announcements and updates"),
+        ("🤝・company-partnerships", "Partnerships and collaborations"),
+        ("💼・company-chat", "Private company-owner discussions"),
     ],
     "🏦・BANK & ECONOMY": [
-        ("🏦・bank-info", "معلومات البنك والأنظمة الاقتصادية داخل اللعبة"),
-        ("💳・bank-support", "استفسارات البنك داخل اللعبة"),
-        ("📊・market-prices", "أسعار السوق والتجارة"),
-        ("🛒・trading", "التبادل والتجارة بين اللاعبين"),
+        ("🏦・bank-info", "In-game bank information and economy updates"),
+        ("💳・bank-support", "In-game bank support and questions"),
+        ("📊・market-prices", "Market prices and trading updates"),
+        ("🛒・trading", "Player-to-player trading"),
     ],
     "🎫・SUPPORT CENTER": [
-        ("🎫・open-a-ticket", "افتح تذكرة دعم أو استفسار"),
-        ("⚖️・ban-appeals", "معلومات استئناف قرارات الحظر"),
-        ("🐛・bug-reports", "الإبلاغ عن المشاكل والأخطاء"),
-        ("💡・staff-requests", "طلبات الإدارة والمساعدة"),
+        ("🎫・open-a-ticket", "Open a private support ticket"),
+        ("⚖️・ban-appeals", "Ban appeal information and requests"),
+        ("🐛・bug-reports", "Report bugs and technical issues"),
+        ("💡・staff-requests", "Contact the staff team"),
     ],
     "📚・GUIDES & INFO": [
-        ("📖・server-guide", "شرح السيرفر وطريقة اللعب"),
-        ("🧭・worlds-guide", "شرح العوالم والانتقال بينها"),
-        ("💰・economy-guide", "شرح الاقتصاد والمتاجر"),
-        ("🛡️・security-guide", "نصائح حماية الحساب"),
-        ("❓・faq", "الأسئلة المتكررة"),
+        ("📖・server-guide", "Server guide and getting started"),
+        ("🧭・worlds-guide", "Worlds and navigation guide"),
+        ("💰・economy-guide", "Economy, shops and trading guide"),
+        ("🛡️・security-guide", "Account safety and security tips"),
+        ("❓・faq", "Frequently asked questions"),
     ],
     "🎨・CREATORS": [
-        ("🎬・content-creators", "صناع المحتوى"),
-        ("📷・screenshots", "لقطات من اللعب"),
-        ("🎨・fan-art", "تصميمات ورسومات المجتمع"),
+        ("🎬・content-creators", "Content creators and community media"),
+        ("📷・screenshots", "Share your best in-game screenshots"),
+        ("🎨・fan-art", "Community artwork and designs"),
     ],
     "🔊・VOICE LOUNGE": [
         ("🔊・General Voice", None),
@@ -87,10 +87,10 @@ LAYOUT = {
         ("🔒・Staff Voice", None),
     ],
     "🛡️・STAFF HQ": [
-        ("📋・staff-chat", "دردشة الطاقم"),
-        ("🚨・mod-alerts", "تنبيهات الإشراف"),
-        ("🧾・ban-logs", "سجل العقوبات"),
-        ("🗂️・staff-notes", "ملاحظات داخلية"),
+        ("📋・staff-chat", "Private staff discussion"),
+        ("🚨・mod-alerts", "Moderation alerts"),
+        ("🧾・ban-logs", "Moderation and ban logs"),
+        ("🗂️・staff-notes", "Private staff notes"),
     ],
 }
 
@@ -115,8 +115,8 @@ def is_staff(member: discord.Member) -> bool:
 
 def rules_embed():
     e = discord.Embed(
-        title="📜 قوانين NOXcraft",
-        description="اقرأ القوانين التالية ثم اضغط **أوافق على القوانين** للمتابعة.",
+        title="📜 NOXCRAFT • COMMUNITY RULES",
+        description="Read the rules below, then click **Accept Rules** to unlock the community.",
         color=0xD4AF37,
     )
     e.add_field(name="القوانين", value="\n".join(f"**{i}.** {rule}" for i, rule in enumerate(RULES, 1)), inline=False)
@@ -127,7 +127,7 @@ class RulesView(discord.ui.View):
     def __init__(self):
         super().__init__(timeout=None)
 
-    @discord.ui.button(label="أوافق على القوانين", style=discord.ButtonStyle.success, emoji="✅", custom_id="nox:rules:accept")
+    @discord.ui.button(label="Accept Rules", style=discord.ButtonStyle.success, emoji="✅", custom_id="nox:rules:accept")
     async def accept(self, interaction: discord.Interaction, button: discord.ui.Button):
         if not interaction.guild or not isinstance(interaction.user, discord.Member):
             return await interaction.response.send_message("استخدم الزر داخل سيرفر NOXcraft.", ephemeral=True)
@@ -139,11 +139,11 @@ class RulesView(discord.ui.View):
                 return await interaction.response.send_message("البوت لا يستطيع إعطاء رتبة Player. ارفع رتبة البوت فوق Player.", ephemeral=True)
         with db() as con:
             con.execute("INSERT OR REPLACE INTO accepted VALUES (?,?,?)", (interaction.guild.id, interaction.user.id, RULES_VERSION))
-        await interaction.response.send_message("تم تسجيل موافقتك. أهلاً بك في NOXcraft!", ephemeral=True)
+        await interaction.response.send_message("Your acceptance has been saved. Welcome to NOXcraft!", ephemeral=True)
 
-    @discord.ui.button(label="لا أوافق", style=discord.ButtonStyle.danger, emoji="✖️", custom_id="nox:rules:decline")
+    @discord.ui.button(label="Decline", style=discord.ButtonStyle.danger, emoji="✖️", custom_id="nox:rules:decline")
     async def decline(self, interaction: discord.Interaction, button: discord.ui.Button):
-        await interaction.response.send_message("لن تتمكن من المشاركة دون الموافقة على القوانين. سيتم إخراجك من السيرفر.", ephemeral=True)
+        await interaction.response.send_message("You must accept the rules to participate. You will now be removed from the server.", ephemeral=True)
         if isinstance(interaction.user, discord.Member):
             try:
                 await interaction.user.kick(reason="Declined NOXcraft rules")
@@ -202,7 +202,7 @@ class TicketPanelView(discord.ui.View):
     @discord.ui.button(label="فتح تذكرة دعم", style=discord.ButtonStyle.success, emoji="🎫", custom_id="nox:ticket:open")
     async def open_ticket(self, interaction: discord.Interaction, button: discord.ui.Button):
         if not interaction.guild or not isinstance(interaction.user, discord.Member):
-            return await interaction.response.send_message("افتح التذكرة من داخل السيرفر.", ephemeral=True)
+            return await interaction.response.send_message("Open a ticket from inside the server.", ephemeral=True)
         with db() as con:
             row = con.execute("SELECT channel_id FROM tickets WHERE guild_id=? AND user_id=? AND kind='support'", (interaction.guild.id, interaction.user.id)).fetchone()
         if row and interaction.guild.get_channel(row[0]):
@@ -219,7 +219,7 @@ class TicketPanelView(discord.ui.View):
         ch = await interaction.guild.create_text_channel(f"ticket-{interaction.user.name[:18]}", category=category, overwrites=overwrites)
         with db() as con:
             con.execute("INSERT OR REPLACE INTO tickets VALUES (?,?,?,?)", (interaction.guild.id, interaction.user.id, ch.id, "support"))
-        await ch.send(f"{interaction.user.mention} اشرح طلبك هنا. فريق NOXcraft هيساعدك.")
+        await ch.send(f"{interaction.user.mention} Describe your request here. The NOXcraft staff team will assist you.")
         await interaction.response.send_message(f"اتفتحت تذكرتك: {ch.mention}", ephemeral=True)
 
 class NOXBot(commands.Bot):
@@ -307,24 +307,24 @@ async def setup_server(interaction: discord.Interaction):
         await rules_ch.send(embed=rules_embed(), view=RulesView())
     ticket_ch = discord.utils.get(guild.text_channels, name="🎫・open-a-ticket")
     if ticket_ch and not any(m.author == bot.user for m in await ticket_ch.history(limit=30)):
-        e = discord.Embed(title="🎫 NOXcraft Support", description="اضغط الزر لفتح تذكرة خاصة مع فريق الإدارة.", color=0xD4AF37)
+        e = discord.Embed(title="🎫 NOXCRAFT • SUPPORT CENTER", description="Click the button below to create a private ticket with our staff team.", color=0xD4AF37)
         await ticket_ch.send(embed=e, view=TicketPanelView())
     await interaction.followup.send(
-        f"خلصت التجهيز. رتب جديدة: {len(made_roles)} | قنوات جديدة: {len(made_channels)}.\n"
-        "تم قفل الكتابة في أقسام المجتمع حتى يوافق العضو ويحصل على Player. ارفع رتبة البوت يدويًا فوق الرتب التي أنشأها. يلزم Unban Members لزر استئناف المحظورين.",
+        f"Setup complete. New roles: {len(made_roles)} | New channels: {len(made_channels)}.\n"
+        "Community access is locked until members accept the rules and receive Player. Move the bot role above the roles it manages. Unban Members permission is required for ban appeals.",
         ephemeral=True,
     )
 
-@bot.tree.command(name="ban", description="حظر عضو مع سبب وإرسال رابط الاستئناف")
+@bot.tree.command(name="ban", description="Ban a member with a reason and appeal link")
 @app_commands.guild_only()
 @app_commands.default_permissions(ban_members=True)
-@app_commands.describe(member="العضو المراد حظره", reason="سبب الحظر الذي سيظهر للاعب")
+@app_commands.describe(member="Member to ban", reason="Reason shown to the member")
 async def ban_member(interaction: discord.Interaction, member: discord.Member, reason: str):
     if member.id == interaction.user.id or member == interaction.guild.owner:
         return await interaction.response.send_message("لا يمكن حظر هذا العضو.", ephemeral=True)
     if member.top_role >= interaction.user.top_role and interaction.user != interaction.guild.owner:
         return await interaction.response.send_message("لا يمكنك حظر عضو رتبته مساوية أو أعلى من رتبتك.", ephemeral=True)
-    dm = discord.Embed(title="⛔ تم حظرك من NOXcraft", description=f"**السبب:** {reason}\n\nيمكنك الانضمام إلى ديسكورد السيرفر وفتح تذكرة استئناف من الزر أدناه.", color=0xE74C3C)
+    dm = discord.Embed(title="⛔ YOU HAVE BEEN BANNED • NOXCRAFT", description=f"**Reason:** {reason}\n\nJoin the NOXcraft Discord and use the button below to request an appeal.", color=0xE74C3C)
     dm.add_field(name="Discord", value=SERVER_INVITE, inline=False)
     await interaction.response.defer(ephemeral=True)
     try:
@@ -334,13 +334,13 @@ async def ban_member(interaction: discord.Interaction, member: discord.Member, r
     await member.ban(reason=f"{interaction.user} | {reason}", delete_message_days=0)
     log_ch = discord.utils.get(interaction.guild.text_channels, name="🧾・ban-logs")
     if log_ch:
-        await log_ch.send(embed=discord.Embed(title="🔨 Ban", description=f"**العضو:** {member.mention}\n**بواسطة:** {interaction.user.mention}\n**السبب:** {reason}", color=0xE74C3C))
-    await interaction.followup.send(f"تم حظر {member} بالسبب المحدد. تم إرسال رسالة خاصة إن كانت الرسائل الخاصة متاحة.", ephemeral=True)
+        await log_ch.send(embed=discord.Embed(title="🔨 Ban", description=f"**العضو:** {member.mention}\n**بواسطة:** {interaction.user.mention}\n**Reason:** {reason}", color=0xE74C3C))
+    await interaction.followup.send(f"Banned {member}. A DM was sent if their privacy settings allow it.", ephemeral=True)
 
-@bot.tree.command(name="event", description="نشر فعالية في قناة الفعاليات")
+@bot.tree.command(name="event", description="Publish an announcement in the events channel")
 @app_commands.guild_only()
 @app_commands.default_permissions(manage_events=True)
-@app_commands.describe(title="عنوان الفعالية", details="تفاصيل الفعالية والموعد والجوائز")
+@app_commands.describe(title="Event title", details="Event details, schedule and prizes")
 async def publish_event(interaction: discord.Interaction, title: str, details: str):
     channel = discord.utils.get(interaction.guild.text_channels, name="🎉・events")
     if not channel:
@@ -348,7 +348,7 @@ async def publish_event(interaction: discord.Interaction, title: str, details: s
     e = discord.Embed(title=f"🎉 {title}", description=details, color=0xD4AF37)
     e.set_footer(text=f"NOXcraft Events • By {interaction.user.display_name}")
     await channel.send("@here", embed=e)
-    await interaction.response.send_message("تم نشر الفعالية.", ephemeral=True)
+    await interaction.response.send_message("Event announcement published.", ephemeral=True)
 
 if not TOKEN or not GUILD_ID:
     raise SystemExit("ضع DISCORD_TOKEN و GUILD_ID داخل ملف .env قبل التشغيل.")
