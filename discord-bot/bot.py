@@ -267,9 +267,9 @@ async def rebuild_server(interaction: discord.Interaction):
         missing.append("Move the bot's top role ABOVE the configured Owner account's highest role")
     if missing:
         await interaction.followup.send(
-            "Rebuild stopped BEFORE deleting anything. The bot is missing: **"
+            "Setup stopped BEFORE deleting anything. Fix these requirements first: **"
             + ", ".join(missing)
-            + "**. Enable these permissions on the bot's server role, save, then run /setup again.",
+            + "**. Then run /setup again.",
             ephemeral=True,
         )
         return
