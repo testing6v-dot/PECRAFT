@@ -1,7 +1,7 @@
 name: NOXcraftCore
-version: 1.1.0
+version: 1.2.0
 main: net.noxcraft.core.NOXcraftCore
-api-version: '1.21'
+api-version: '26.3'
 author: NOXcraft
 depend: [Vault]
 softdepend: [Essentials, LuckPerms, PlaceholderAPI, TAB, WorldGuard, CoreProtect]
@@ -28,6 +28,14 @@ commands:
   eco:
     description: Staff economy management
     usage: /eco give|take|set <player> <amount>
+  rules:
+    description: View NOXcraft rules
+  noxban:
+    description: Ban a player with a reason and Discord appeal link
+    usage: /noxban <player> <reason>
+  noxevent:
+    description: Manage and join server events
+    usage: /noxevent setspawn|start|join|stop|info
 permissions:
   noxcraft.admin:
     default: op
@@ -36,4 +44,8 @@ permissions:
   noxcraft.economy:
     default: op
   noxcraft.bypass.protection:
+    default: op
+  noxcraft.ban:
+    default: op
+  noxcraft.event.admin:
     default: op
